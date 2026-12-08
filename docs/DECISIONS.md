@@ -34,3 +34,13 @@ Production hosting, Supabase region, SMTP provider and data retention remain ope
 ESLint 9 has reached end of life, and the bundled Next preset still resolves React and JSX accessibility plugins whose peer ranges exclude ESLint 10. The foundation uses supported ESLint 10 with Next’s official recommended and Core Web Vitals rules and the compatible TypeScript ESLint preset. Browser smoke tests run axe for the public shell. TypeScript 6.0.3 stays within the lint parser’s supported range. Peer and engine checks stay strict.
 
 The shared theme follows the operating system preference via CSS. An unconfigured site origin emits noindex. A configured HTTPS origin supplies the canonical URL. The app sets framing, content-type, referrer and permissions headers. TLS-only HSTS and a tested CSP remain release dependencies.
+
+## Phase 2 engine decisions · 8 December 2026
+
+| ID | Status | Decision and consequence |
+| --- | --- | --- |
+| P0-03 | Approved v1 contract | The Phase 2 authorization establishes the unit, reserve, conversion, solar, schedule, event, and sizing contracts. `CALCULATION-SPEC.md` records how explicit model selections and validated data are applied. Engine and assumptions versions start at 1.0.0. |
+| P2-01 | Implemented | Nominal reserve is the more restrictive of the chemistry/manufacturer and user limits. Declared usable SOC and additional margin use the usable window. Overall AC efficiency bundles active idle overhead at the supplied efficiency point. |
+| P2-02 | Implemented | Positive daily energy requires a chosen illustrative profile for simulation. Panel readings need explicit panel-to-bus efficiency. A battery-side reading can be reported in its source units. Simulating shared-bus supply also needs data at the shared-bus boundary. |
+| P2-03 | Implemented | Use a five-minute output grid and exact schedule and profile transitions within it. The shared-bus ledger records aggregate partial service by proportional energy allocation. This convention avoids asserting device-level priority. |
+| P2-04 | Implemented | Bound the input and output sizes and compare Wh balances using absolute plus relative tolerances. Use the existing Zod parser and add zero package dependencies. Keep calculator UI integration and route bundle measurement at the Phase 3 gate. |
