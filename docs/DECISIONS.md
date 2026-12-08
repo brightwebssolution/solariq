@@ -1,0 +1,36 @@
+# Decision log
+Proposed, pending Phase 0 review: working brand SolarIQ; modular monolith; Next.js/Supabase/Vercel; optional accounts; browser-first deterministic engine; 5-minute simulation; free MVP; AI deferred. Open: domain/trademark, hosting plan and quotas, OAuth/SMTP, catalog sources, legal/privacy contact, retention, actual device defaults, performance budget measurement. Record date, status, context, alternatives, rationale and consequences for each approved decision.
+
+## Phase 0 proposals · 8 December 2026
+
+This table preserves the Phase 0 proposals. The approvals below supersede the applicable portions. The findings, alternatives and acceptance criteria are in the [Phase 0 review](PHASE-0.md).
+
+| ID | Decision | Recommendation and consequence | Needed by |
+| --- | --- | --- | --- |
+| P0-01 | Phase 1 authorization and repository baseline | Confirm this folder as the intended Git root or supply the existing checkout. Begin the foundation only after approval. A confirmed new root supports local Git setup, and any remote publication needs separate authorization. | Phase 1 start |
+| P0-02 | Runtime, package manager and browser floor | Use Node 24 LTS, patched stable Next.js 16.x with its compatible React 19 pair, pinned pnpm 10.x, and Tailwind 4 with the documented browser floor. Retain an older-browser option via Tailwind 3.4 or simpler CSS if audience requirements call for it. Resolve exact dependency versions with a frozen install and build. | Phase 1 start |
+| P0-03 | Calculation model v1 | Approve the proposed battery capacity basis and reserve behavior, boundaries between measured and modeled solar, five-minute schedule and event semantics, conservation and sizing rules. Freeze numeric bounds, tolerance, assumptions versions, estimated defaults and evidence requirements before coding the engine. | Phase 2 start |
+| P0-04 | Offline scope, sharing and performance | Keep calculators, comparison, local save and link creation usable offline after readiness. Require connectivity for first use of lazy charts and PDF unless expanded offline support is approved. Prefer a dedicated non-indexable fragment share route with an allowlisted payload. Decide how detailed measured profiles are shared, confirm a size ceiling and local export fallback, and approve the proposed mobile JS and Lighthouse measurement methods. | Phase 3 start |
+| P0-05 | Catalog and public content | Use a locally bundled, reviewed catalog snapshot with provenance, usage rights, an estimated range where supported and a review date. Approve sources and actual appliance/default examples before publication. Decide how admin publishing refreshes the public catalog without making calculators fetch data during use. Approve contact-page behavior and source and ownership of public copy. | Phase 3 start for initial sources and contact scope, Phase 6 for publishing |
+| P0-06 | Ownership, data integrity and deletion | Prefer a versioned system configuration document with appliance snapshots. If independent appliance-row edits are required, use relational children with composite ownership keys instead. Freeze history/report scope, update and import behavior, grants/RLS, and privacy-related deletion and retention rules before creating the affected tables and constraints. | Phase 4 start for schema, Phase 5 for account flows |
+| P0-07 | Admin trust and abuse controls | Prefer a protected role table, scoped transactions with redacted audit events, durable throttling, and no direct anonymous feedback insert. Choose the limiter, quotas, audit access and retention before exposing endpoints, including any earlier auth endpoints that require rate controls. | Before affected endpoints in Phases 4 and 6 |
+| P0-08 | Hosting, external identity and SMTP | Approve commercial-use hosting and cost, local and remote environment separation, Supabase tier/region, OAuth owner and exact callbacks, and custom SMTP. Use a disposable local or CI environment for auth/data tests where supported. A hosted test environment and all provider setup require separate external authorization. | Before external testing or provisioning, finalized for Phase 8 |
+| P0-09 | Brand, launch ownership and privacy | Confirm brand/domain and Bright Webs footer link, privacy/terms review, privacy and security contacts, data and backup retention, monitoring/analytics scope, telemetry consent as applicable, and release/rollback owner. Decide the static-compatible public CSP approach and verify policy and performance evidence before public launch. | Before affected publication and account launch, finalized for Phase 8 |
+
+## Phase 1 approvals · 8 December 2026
+
+| ID | Status | Approved direction and consequences |
+| --- | --- | --- |
+| P0-01 | Approved | The SolarIQ working folder is the project and Git root. Phase 1 and local Git initialization are authorized. Remote creation, publishing, provisioning, and deployments require separate authorization. |
+| P0-02 | Approved | Use Node 24 LTS, patched stable Next.js 16.x and compatible React 19, pinned pnpm 10, Tailwind 4, strict TypeScript, and the stated browser floor including Firefox 128. Lock dependencies and verify the actual peer ranges and checks. |
+| P0-03 | Architecture approved, v1 rules open | Keep the deterministic energy engine independent of framework and provider code. Version assumptions. Approve the detailed energy inputs, formulas, edge behavior and bounds at the Phase 2 gate. |
+| P0-04 | Performance priority approved, detailed contract open | Keep public calculator computation local and independent of auth or the database. Server-render indexable public content. Prioritize initial load over first-use offline PDF and advanced charts. Sharing scope and performance measurement details remain at the Phase 3 gate. |
+| P0-06 | Storage approach approved, operations open | Store one versioned configuration snapshot per saved system, including appliance settings. Use per-operation server authorization and RLS for future account data. Define migrations, integrity controls, import and retention at the later gates. |
+
+Production hosting, Supabase region, SMTP provider and data retention remain open. AI provider selection, subscriptions and advanced offline work are outside the Phase 1 scope.
+
+## Foundation implementation notes · 8 December 2026
+
+ESLint 9 has reached end of life, and the bundled Next preset still resolves React and JSX accessibility plugins whose peer ranges exclude ESLint 10. The foundation uses supported ESLint 10 with Next’s official recommended and Core Web Vitals rules and the compatible TypeScript ESLint preset. Browser smoke tests run axe for the public shell. TypeScript 6.0.3 stays within the lint parser’s supported range. Peer and engine checks stay strict.
+
+The shared theme follows the operating system preference via CSS. An unconfigured site origin emits noindex. A configured HTTPS origin supplies the canonical URL. The app sets framing, content-type, referrer and permissions headers. TLS-only HSTS and a tested CSP remain release dependencies.

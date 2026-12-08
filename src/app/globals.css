@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --surface-canvas: #f8fafc;
+  --surface-panel: #ffffff;
+  --content-primary: #0f172a;
+  --content-secondary: #475569;
+  --content-accent: #047857;
+  --border-default: #cbd5e1;
+  --focus-ring: #047857;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-canvas: #020617;
+    --surface-panel: #0f172a;
+    --content-primary: #f8fafc;
+    --content-secondary: #cbd5e1;
+    --content-accent: #6ee7b7;
+    --border-default: #334155;
+    --focus-ring: #6ee7b7;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--surface-canvas);
+  --color-surface: var(--surface-panel);
+  --color-ink: var(--content-primary);
+  --color-muted: var(--content-secondary);
+  --color-accent: var(--content-accent);
+  --color-line: var(--border-default);
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      scroll-behavior: auto;
+    }
+  }
+}
