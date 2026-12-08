@@ -8,3 +8,13 @@ Vitest unit tests colocated with core; integration tests for persistence/auth; P
 Conservation uses the combined absolute and relative tolerance in the calculation contract. Runtime monotonicity and finite, versioned output are checked independently. Benchmarks report a separate Chromium CPU-throttled run and result sizes. The mobile emulator describes a benchmark environment. Representative Android and cross-browser performance remain part of the later release evidence.
 
 The Phase 1 Chromium test suite runs against the Phase 2 production build with Supabase variables unset. Cold fixture diagnostics use fresh Chromium processes and page contexts without an overlapping benchmark. Log their startup timings and keep the hosted, cross-browser, Lighthouse, CWV and production header gates visible.
+
+## Public experience verification · Phase 3
+
+Run `pnpm test` for unchanged mathematical and conservation suites plus calculator adapter and guest data contracts. Production-browser scenarios cover all five calculators, equipment warnings, unit switching, preserved advanced values, measured input boundaries, comparison, storage corruption, sharing, a real PDF download, accessible charts and their table, offline reloads, responsive changes and preview metadata. The Chromium suite exercises cache migration and verifies that a prepared calculator can calculate and save after network loss.
+
+For the local Chromium, Firefox and WebKit matrix, install the Playwright browsers and opt in with `SOLARIQ_TEST_BROWSERS=all` before running `pnpm test:smoke`. Chromium-only verification checks the detailed offline lifecycle and downloadable PDF fixture. Use a preview/noindex build for the smoke suite. A separate approved-origin fixture verifies canonical metadata, sitemap exclusions and structured data.
+
+Windows headless Firefox uses a software compositor preference for stability. The Playwright worker skips the calculated-form axe scan on that platform after repeated renderer crashes. A standalone Firefox context on the same build passed the full calculator scan with the compositor preference. Chromium and WebKit retain the full calculator scan in the suite, and Firefox retains both shell scans. Verify calculator contrast and native WebKit tab traversal on supported release hardware.
+
+Measure initial and deferred script requests with a fresh Chromium context, and record benchmark hardware, throttling, route and action timings. Include mobile-emulated form interaction, a profile-and-load stress case, and separate Lighthouse results. Physical Android and field percentile data require separate evidence.

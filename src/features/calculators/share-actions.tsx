@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+import { downloadFile } from "./download";
+import type { Draft } from "./draft";
+import type { CalculatorReport } from "./orchestration";
+
+export function ShareActions({
+  draft,
+  report,
+  onImport,
+}: {
+  draft: Draft;
+  report: CalculatorReport | null;
+  onImport: (draft: Draft) => Promise<string | null>;
+}) {
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [shared, setShared] = useState<{ url: string; draft: Draft } | null>(null);
+  const shareUrl = shared?.draft === draft ? shared.url : "";
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setMessage("");
+    try {
+      await action();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "This action could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const complete = !report || busy;
+  return (
+    <section className="share-actions" aria-labelledby="configuration-actions">
+      <h2 id="configuration-actions">Save, share or export</h2>
+      <p className="help">
+        Generate a current result to save or export. Links and JSON files omit appliance labels.
+        PDFs include your appliance labels.
+      </p>
+      <div className="action-row">
+        <button
+          className="button"
+          type="button"
+          disabled={complete}
+          onClick={() =>
+            void run(async () => {
+              const { saveDraft } = await import("./transfers");
+              saveDraft(localStorage, draft);
+              setMessage("Configuration saved on this device.");
+            })
+          }
+        >
+          Save on this device
+        </button>
+        <button
+          className="button"
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              const { restoreDraft } = await import("./transfers");
+              const result = restoreDraft(localStorage, draft.mode);
+              if (!result.ok) {
+                setMessage(result.message);
+                return;
+              }
+              setMessage((await onImport(result.draft)) ?? "Configuration restored.");
+            })
+          }
+        >
+          Restore saved configuration
+        </button>
+        <button
+          className="button danger"
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            void run(async () => {
+              const { removeDraft } = await import("./transfers");
+              removeDraft(localStorage, draft.mode);
+              setMessage("Saved configuration deleted.");
+            })
+          }
+        >
+          Delete saved configuration
+        </button>
+        <button
+          className="button"
+          type="button"
+          disabled={complete}
+          onClick={() =>
+            void run(async () => {
+              const { encodeShare, linkPrefix } = await import("./transfers");
+              const encoded = encodeShare(draft);
+              if (!encoded) {
+                setShared(null);
+                setMessage(
+                  "This setup is too large for a link. Download a JSON configuration instead.",
+                );
+                return;
+              }
+              const url = location.origin + "/share" + linkPrefix + encoded;
+              setShared({ url, draft });
+              try {
+                await navigator.clipboard.writeText(url);
+                setMessage("Share link copied.");
+              } catch {
+                setMessage("Share link ready. Copy it from the field below.");
+              }
+            })
+          }
+        >
+          Create share link
+        </button>
+        <button
+          className="button"
+          type="button"
+          disabled={complete}
+          onClick={() =>
+            void run(async () => {
+              const { exportConfiguration } = await import("./transfers");
+              downloadFile(exportConfiguration(draft), "solariq-" + draft.mode + ".json");
+              setMessage("JSON configuration downloaded.");
+            })
+          }
+        >
+          Download JSON
+        </button>
+        <button
+          className="button primary"
+          type="button"
+          disabled={complete}
+          onClick={() =>
+            void run(async () => {
+              if (!report) return;
+              try {
+                const { createPdf } = await import("../reports/create-pdf");
+                downloadFile(
+                  await createPdf(draft, report),
+                  "solariq-" + draft.mode + "-report.pdf",
+                );
+                setMessage("PDF report downloaded.");
+              } catch {
+                setMessage("The PDF exporter could not load. Try again online.");
+              }
+            })
+          }
+        >
+          Download PDF report
+        </button>
+      </div>
+      {shareUrl && report ? (
+        <label className="form-field share-link">
+          Share link
+          <input value={shareUrl} readOnly onFocus={(event) => event.target.select()} />
+        </label>
+      ) : null}
+      <label className="form-field file-input">
+        Import JSON configuration
+        <input
+          type="file"
+          accept=".json,application/json"
+          disabled={busy}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (!file) return;
+            void run(async () => {
+              const { decodeFile, FILE_BYTES_LIMIT } = await import("./transfers");
+              if (file.size > FILE_BYTES_LIMIT) {
+                setMessage("The configuration file is too large.");
+                return;
+              }
+              const result = decodeFile(await file.text());
+              if (!result.ok) {
+                setMessage(result.message);
+                return;
+              }
+              setMessage((await onImport(result.draft)) ?? "Configuration imported.");
+            });
+          }}
+        />
+      </label>
+      <p role="status" className="action-message">
+        {busy ? "Working…" : message}
+      </p>
+    </section>
+  );
+}

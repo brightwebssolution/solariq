@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">SolarIQ by Bright Webs</title>
+  <desc id="description">Know your power before you buy. Solar planning tools and an illustrative daily energy profile.</desc>
+  <rect width="1200" height="630" fill="#0F172A"/>
+  <path d="M0 0h1200v8H0z" fill="#059669"/>
+  <g transform="translate(72 63)">
+    <rect width="64" height="64" rx="15" fill="#047857"/>
+    <circle cx="44" cy="17" r="4.5" fill="#FBBF24"/>
+    <path d="M22 26h28l-8 18H14l8-18ZM18 35h28m-10-9-8 18M23 50h18" fill="none" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="152" y="108" fill="#F8FAFC" font-size="43" font-weight="750" letter-spacing="-2">Solar<tspan fill="#6EE7B7">IQ</tspan></text>
+    <text x="1128" y="103" fill="#CBD5E1" font-size="21" font-weight="600" text-anchor="end">by Bright Webs</text>
+    <path d="M72 151h1056" stroke="#334155"/>
+    <text x="72" y="260" fill="#F8FAFC" font-size="62" font-weight="750" letter-spacing="-2.6">
+      <tspan x="72">Know your power</tspan>
+      <tspan x="72" dy="70">before you buy.</tspan>
+    </text>
+    <text x="75" y="391" fill="#CBD5E1" font-size="26">
+      <tspan x="75">Estimate battery backup and solar generation</tspan>
+      <tspan x="75" dy="37">around the appliances you actually use.</tspan>
+    </text>
+    <g transform="translate(704 195)">
+      <rect width="424" height="286" rx="18" fill="#13283A" stroke="#304358"/>
+      <text x="26" y="41" fill="#E2E8F0" font-size="18" font-weight="650">A day on solar</text>
+      <text x="398" y="41" fill="#ACBACF" font-size="14" text-anchor="end">Illustrative</text>
+      <path d="M28 67h368v135H28z M28 112h368m-368 45h368M120 67v135m92-135v135m92-135v135" fill="none" stroke="#3C5063"/>
+      <path d="M28 201h76c31 0 57-108 108-108s77 108 108 108h76z" fill="#134439"/>
+      <path d="M28 201h76c31 0 57-108 108-108s77 108 108 108h76" fill="none" stroke="#6EE7B7" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M28 181h76v-14h68v-17h83v-12h71v22h70" fill="none" stroke="#FBBF24" stroke-width="3" stroke-dasharray="7 6"/>
+      <g fill="#CBD5E1" font-size="14" text-anchor="middle">
+        <text x="32" y="224">00:00</text>
+        <text x="212" y="224">12:00</text>
+        <text x="392" y="224">24:00</text>
+      </g>
+      <path d="M28 252h18" stroke="#6EE7B7" stroke-width="2"/>
+      <text x="54" y="258" fill="#E2E8F0" font-size="15">Solar generation</text>
+      <path d="M205 252h18" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 2"/>
+      <text x="231" y="258" fill="#E2E8F0" font-size="15">Appliance demand</text>
+    </g>
+    <path d="M72 526h1056" stroke="#334155"/>
+    <text x="72" y="573" fill="#6EE7B7" font-size="20" font-weight="650">Battery runtime</text>
+    <circle cx="238" cy="566" r="3" fill="#FBBF24"/>
+    <text x="259" y="573" fill="#E2E8F0" font-size="20">Solar generation</text>
+    <circle cx="435" cy="566" r="3" fill="#FBBF24"/>
+    <text x="456" y="573" fill="#E2E8F0" font-size="20">System sizing</text>
+    <text x="1128" y="573" fill="#E2E8F0" font-size="20" font-weight="650" text-anchor="end">Free solar planning tools</text>
+  </g>
+</svg>

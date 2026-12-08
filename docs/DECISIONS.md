@@ -44,3 +44,14 @@ The shared theme follows the operating system preference via CSS. An unconfigure
 | P2-02 | Implemented | Positive daily energy requires a chosen illustrative profile for simulation. Panel readings need explicit panel-to-bus efficiency. A battery-side reading can be reported in its source units. Simulating shared-bus supply also needs data at the shared-bus boundary. |
 | P2-03 | Implemented | Use a five-minute output grid and exact schedule and profile transitions within it. The shared-bus ledger records aggregate partial service by proportional energy allocation. This convention avoids asserting device-level priority. |
 | P2-04 | Implemented | Bound the input and output sizes and compare Wh balances using absolute plus relative tolerances. Use the existing Zod parser and add zero package dependencies. Keep calculator UI integration and route bundle measurement at the Phase 3 gate. |
+
+## Public experience decisions · 8 December 2026
+
+| Decision | Implementation |
+| --- | --- |
+| Guest saves and links | Keep one local save per calculator using the versioned envelope. Share through a dedicated non-indexable fragment route. Bound links at 12,000 characters and 8,192 decoded bytes. Offer a validated 512 KiB JSON file fallback. |
+| Catalog provenance | Use illustrative, editable planning data for unverified categories, explicitly labeled. Include sourced Philips model 046677455507 and UniFi U6 Lite examples and a U.S. Department of Energy measurement reference. |
+| Offline preparation | Cache the opted-in public route and essential assets, acknowledge completion through the worker, and keep the PDF and chart first loads on demand. |
+| Reports | Pin jsPDF 4.2.1 for paginated text PDF downloads and vendor the original OFL Noto Sans font for broader character coverage. Use a text-only PDF surface and fixed trusted font URL. |
+| Indexing and contact | Gate canonical indexing on approved HTTPS origin and explicit release opt-in. Use informational contact and policy pages pending approved publication details. |
+| Browser security | Enforce baseline framing, base URL, form, object and worker directives in the production build. Exercise a stricter script/style candidate in report-only mode to observe Next-generated inline content. The release gate retains a full production CSP and HSTS review. |

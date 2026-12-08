@@ -12,6 +12,19 @@ export default defineConfig([
     "test-results/**",
   ]),
   js.configs.recommended,
+  {
+    files: ["public/solariq-offline.js"],
+    languageOptions: {
+      globals: {
+        self: "readonly",
+        caches: "readonly",
+        fetch: "readonly",
+        URL: "readonly",
+        Request: "readonly",
+        Response: "readonly",
+      },
+    },
+  },
   tseslint.configs.recommended,
   {
     files: ["src/**/*.{ts,tsx}"],

@@ -3,7 +3,7 @@ Each phase requires approval to start and a verification report before the next 
 - [x] 0 Planning: reconcile docs, decisions, versions, threat model, fixtures and acceptance criteria; no app code.
 - [x] 1 Foundation: scaffold Next.js, strict TS, pnpm, design tokens, lint/test/build scripts, CI, env validation; clean build.
 - [x] 2 Engine: implement pure modules and all golden/edge/conservation tests; no UI formulas.
-- [ ] 3 Public UI: calculators, catalog, comparison, simulation, share/local save, PDF, editorial pages; guest E2E and accessibility.
+- [x] 3 Public UI: calculators, catalog, comparison, simulation, share/local save, PDF, editorial pages; guest E2E and accessibility.
 - [ ] 4 Auth/data: migrations, RLS, Google/email flows, recovery, server auth; two-user isolation tests.
 - [ ] 5 Dashboard: saved systems, personal appliances, history, reports, settings, deletion and guest import; CRUD E2E.
 - [ ] 6 Admin: catalog, feedback, audit; role denial tests and no broad user browsing.

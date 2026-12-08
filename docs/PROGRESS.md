@@ -1,6 +1,6 @@
 # SolarIQ development handover
 
-**8 December 2026 · Phase 2 complete. Phase 3 awaits explicit approval.** The Phase 0 proposals approved by the owner are recorded in [DECISIONS.md](DECISIONS.md). [TASKS.md](TASKS.md) remains the source of phase gates.
+**8 December 2026 · Phase 3 complete for local review. Phase 4 awaits explicit approval.** The Phase 0 proposals approved by the owner are recorded in [DECISIONS.md](DECISIONS.md). [TASKS.md](TASKS.md) remains the source of phase gates.
 
 ## Implemented foundation
 
@@ -119,7 +119,7 @@ src/core/energy/
   validation.test.ts       Invalid input and resource bounds
 ```
 
-Phase 2 also updated `ARCHITECTURE.md`, `CALCULATION-SPEC.md`, `DECISIONS.md`, `TESTING-STRATEGY.md`, `TASKS.md` and this handover. The approved local Phase 1 snapshot is `409664a` on `main`, with the pinned lockfile. Phase 2 changes are unstaged and uncommitted. External Git remotes, deployments and provisioning remain subject to authorization.
+Phase 2 also updated `ARCHITECTURE.md`, `CALCULATION-SPEC.md`, `DECISIONS.md`, `TESTING-STRATEGY.md`, `TASKS.md` and this handover. The approved local Phase 1 snapshot is `409664a` on `main`, with the pinned lockfile. Phase 2 was committed locally with approval as `1276c92` before Phase 3 began. External Git remotes, deployments and provisioning remain subject to authorization.
 
 ### Verification
 
@@ -154,3 +154,124 @@ Inputs have field-level and traversal bounds. Simulations expose at most 1,440 i
 Daily solar totals require an explicitly selected profile for simulated hourly behavior. Battery-side solar readings alone cannot establish shared-bus supply. Proportional partial service models energy accounting, and equipment-specific restart behavior, wiring, MPPT/BMS compatibility and multi-day autonomy remain outside the v1 model. Verify launch-time CSP/HSTS, hosted CI, cross-browser coverage, Lighthouse and field CWV at their existing gates.
 
 After explicit Phase 3 approval, build the public runtime, solar, combined and sizing routes over the core contracts. Render warnings and named scenarios with accessible forms and text alternatives. Load essential calculator assets before signaling offline readiness, keep PDF and advanced charts lazy, and measure initial route assets and stress responsiveness. Resolve the share-link and catalog-source decisions before public workflows ship.
+
+## Phase 3 · Public MVP
+
+Phase 3 adds a guest experience over engine and assumptions versions 1.0.0. The engine is unchanged from local commit `1276c92`. Public runtime, solar generation, combined simulation, sizing and comparison run locally after page load. The production build works with Supabase configuration absent.
+
+### Public routes and workflows
+
+| Route | Implemented workflow |
+| --- | --- |
+| `/` | Server-rendered homepage, primary calculator links, product and methodology copy, use cases, FAQ and Bright Webs attribution |
+| `/battery-runtime-calculator` | Wh or V/Ah, mixed AC/DC loads, battery-side demand, usable energy, losses, warnings and documented efficiency scenarios |
+| `/solar-panel-calculator` | Rated array, measured power and known daily generation with explicit measurement boundaries and units |
+| `/solar-battery-calculator` | Shared-bus model and measured or illustrative profiles, battery-only estimate, events, full-day ledger, lazy SVG charts and a paginated numeric table |
+| `/solar-system-sizing` | Scheduled load energy, backup duration, battery and array estimates, continuous inverter output and surge considerations |
+| `/compare` | Two systems under the same load assumptions, changed inputs, output differences and equipment warnings |
+| `/appliance-wattage-guide` | Searchable catalog and measurement guidance |
+| `/how-it-works`, `/about` | Methodology, intended audience and product boundaries |
+| `/contact`, `/privacy`, `/terms` | Informational contact and policy pages pending publication review |
+| `/share` | Dedicated non-indexable configuration preview and validated import |
+| Unmatched paths | Real HTTP 404 with navigation back to the tools |
+
+The catalog contains 14 versioned entries. Philips model 046677455507 and UniFi U6 Lite have direct manufacturer references. Illustrative wattages and duty cycles are labeled and editable. Keep the manufacturer and U.S. Department of Energy measurement links with their associated data. The catalog requires publication review before launch.
+
+The header, footer and favicon use the SolarIQ solar-panel and sun mark. Open Graph and Twitter use a branded 1200 × 630 PNG with an illustrative energy profile when the site origin is configured. The editable SVG and PNG are included in the workspace.
+
+### Source tree and changes
+
+```text
+public/
+  brand/solariq-social.png      Social preview for configured public routes
+  fonts/                        OFL Noto Sans report font and license
+  solariq-offline.js            Route-scoped service worker
+src/
+  app/
+    (public)/                   Home, five calculator routes, static editorial,
+                                sharing, public layout and error boundary
+    globals.css, layout.tsx     Light/dark system and root metadata
+    icon.svg                    SolarIQ browser icon
+    not-found.tsx               Navigation from genuine 404 responses
+    robots.ts, sitemap.ts       Release-gated search directives
+  components/layout/            Shell, menus, theme, editorial and energy SVGs
+  config/                      Existing validated site settings
+  content/brand/                Editable social card artwork
+  content/public-pages.ts       Editorial copy, explanations, examples and metadata
+  core/energy/                  Phase 2 engine at local commit 1276c92
+  features/
+    appliances/                 Versioned catalog, guide and picker
+    calculators/                Drafts, fields, results, engine adapter, chart,
+                                offline, local saves, sharing and export data
+    reports/create-pdf.ts        Deferred client PDF composition
+  lib/seo/public-metadata.ts    Canonical, social and robots metadata
+tests/smoke/                    Extended shell and new public workflow suites
+```
+
+The root changes are `.env.example`, `eslint.config.mjs`, `next.config.ts`, `package.json`, `playwright.config.ts` and `pnpm-lock.yaml`. Documentation changes include architecture, decisions, design system, SEO, testing, progress and task gates. Exact source paths are in the Phase 3 working-tree inventory. `jspdf@4.2.1` is the only new runtime dependency. It provides printable text reports and is requested on download. The vendored Noto Sans font is loaded with the report. Both the npm package and the font license were checked.
+
+### Local data, CSP and offline boundary
+
+Version-1 saves use one browser slot per calculator and can preserve appliance labels on that device. Shared fragments and JSON exports use a bounded public field set with private labels removed. Links accept up to 12,000 encoded characters and 8,192 decoded bytes. The validated JSON fallback accepts up to 512 KiB. Malformed data is rejected before engine execution. The production app enforces the approved baseline framing, form, base URI, object and worker restrictions. A stricter script/style candidate runs in report-only mode to account for Next inline bootstrap. Production script policy and HTTPS HSTS need release review.
+
+Offline preparation is explicit and scoped to the current calculator. The worker checks the route and versioned asset set before acknowledging readiness, and evicts stale caches. A prepared route can reload, calculate, save locally and create a share link after network loss. Opening a separate shared route and the first chart or PDF request can require a connection. Browser cache eviction, restricted storage or private browsing can affect availability.
+
+### Automated verification
+
+Formatting, lint, strict TypeScript, production build and all 123 unit tests passed. These include the unchanged engine fixtures and conservation checks. The production variants were built with Supabase settings absent. A frozen offline install restored 212 packages with strict engine and peer checks. The package manager kept the optional core-js install script disabled.
+
+The final browser evidence across runs records 31 passing smoke checks and 5 scoped skips. Chromium passed 12 checks, Firefox passed 9, and WebKit passed 10. The PDF and offline lifecycle cases run on Chromium. An earlier Windows Firefox run timed out in the runtime workflow, which passed on rerun. The calculated-form axe scan repeatedly crashed inside the Windows headless Firefox worker. The suite skips that one case on that platform. A standalone context passed the full calculated-form scan on the same build with 23 applicable rules and zero violations. Chromium and WebKit also passed the full calculated-form scan. Firefox passed both shell scans. The Windows headless WebKit skip-link check uses explicit focus and verifies Enter activation. Chromium and Firefox exercise native Tab traversal. The mobile layout verification uses emulation. Physical Android and assistive-technology checks remain release work.
+
+### SEO, security and export evidence
+
+The unconfigured production build serves unique titles and descriptions, server-rendered copy, a custom 404 with HTTP status 404, restrictive robots rules and an empty sitemap. The reserved `https://solariq.example` build verified canonical and Open Graph URLs and social image tags for all 12 approved public pages, structured breadcrumbs on the five calculator pages, 12 sitemap URLs and the configured robots policy. A preview build with the indexing flag present stayed non-indexable. `/share` remains noindex and outside the sitemap. All builds were local.
+
+The published advisory scan reported no known vulnerabilities and Gitleaks found no secrets in the candidate files. The local browser captures recorded no enforced CSP violations. Report-only directives flagged the framework's inline or dynamic script activity. The existing framing, MIME, referrer and permissions headers remained present.
+
+Chromium verified a real PDF and configuration download. The exported fixture covered 41 loads, a long appliance label and two report pages. Both rendered pages were inspected. Text extraction confirmed the final appliance and the sample `Ẹ̀kọ́ Café façade`. The full form documentation explains versioned assumptions and planning limits.
+
+### Browser JavaScript and interaction measurements
+
+The lab used Chromium 159.0.8154.6 in a clean Pixel 7 context per route, a 360 CSS px viewport and 4× CPU throttling on a Windows Intel Core i5-4200U. Figures sum first-party requested scripts compressed individually with gzip. Phase 2 reported 180,158 gzip bytes from initial HTML script tags and 28,180 for the isolated engine bundle.
+
+| Route | Initial JavaScript gzip bytes | Deferred calculation gzip bytes | Cold result after Calculate |
+| --- | ---: | ---: | ---: |
+| `/` | 141,855 | — | — |
+| `/battery-runtime-calculator` | 156,369 | 40,080 | 428 ms |
+| `/solar-panel-calculator` | 156,369 | 40,080 | 475 ms |
+| `/solar-battery-calculator` | 156,369 | 40,080 | 441 ms |
+| `/solar-system-sizing` | 156,369 | 40,080 | 340 ms |
+| `/compare` | 156,369 | 40,080 | 671 ms |
+| `/appliance-wattage-guide` | 144,207 | — | — |
+| `/how-it-works` | 144,207 | — | — |
+| `/about` | 144,207 | — | — |
+| `/contact` | 144,207 | — | — |
+| `/privacy` | 144,207 | — | — |
+| `/terms` | 144,207 | — | — |
+| `/share` | 144,016 | — | — |
+
+Every route fits the 190,000-byte home and editorial and 200,000-byte calculator budgets. The first chart added 1,320 gzip bytes and rendered after 139 ms. PDF added 136,263 gzip bytes of JavaScript and 286,289 gzip bytes of font. Restoring and rendering the stress configuration of 100 loads, 12 windows per load and 1,440 solar samples finished after 1,060 ms. Individual click timings include asynchronous loading, calculation and rendering.
+
+### Lighthouse mobile laboratory audits
+
+Lighthouse 13.7.0 ran its mobile preset with simulated throttling on the local noindex build. It flagged the host CPU as slower than the reference. Lighthouse navigation estimates LCP, CLS and blocking time. Field CWV and INP require separate evidence.
+
+| Route | Performance | Accessibility | Best practices | SEO | LCP | CLS | Total blocking time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `/` | 81 | 100 | 96 | 66 | 1.19 s | 0.000 | 789 ms |
+| `/battery-runtime-calculator` | 83 | 100 | 96 | 66 | 1.13 s | 0.000 | 693 ms |
+| `/solar-battery-calculator` | 80 | 100 | 96 | 66 | 1.35 s | 0.000 | 872 ms |
+
+The performance scores remain below the 95+ development target. The lab traces attribute substantial blocking time to initial framework execution and hydration. Intentional noindex lowers preview SEO scores. The CSP candidate generates report-only diagnostics. Profile these paths and the stress case on supported physical devices during release QA.
+
+### Phase 4 proposal for approval
+
+1. Confirm the Phase 4 schema scope, owned configuration snapshot, operations, retention and deletion rules with the owner. Keep history, reporting and dashboards at their approved gates.
+2. Prepare reviewed, non-destructive migrations and generated database types in an isolated local test environment. Add constraints, least-privilege grants, row-level security and same-owner relationship checks.
+3. Implement server-managed session verification and the approved Google and email sign-in and recovery flows. Verify callback validation, session rotation, cookie settings, rate limits, private cache boundaries and logout.
+4. Exercise anonymous, owner and second-user read/write/delete and cross-owner reference denials. Preserve guest calculator and offline behavior and require consent before any future guest-to-account import.
+5. Present migration and rollback notes, isolation evidence and outstanding provider decisions for approval. Hosted Supabase, OAuth and SMTP configuration require separate authorization.
+
+The release dependencies remain canonical domain and publication approval, contact and legal review, final CSP/HSTS, supported-device and assistive-technology testing, hosted CI and field performance evidence.
+
+Git stayed local on `main`. The approved Phase 2 commit is `1276c92`. The Phase 3 working tree is unstaged and its exact file inventory and representative screenshots are in the local verification evidence.

@@ -13,12 +13,13 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "format": "prettier --write package.json tsconfig.json .prettierrc.json *config.{ts,mjs} src tests .github/workflows",
-    "format:check": "prettier --check package.json tsconfig.json .prettierrc.json *config.{ts,mjs} src tests .github/workflows",
+    "format": "prettier --write package.json tsconfig.json .prettierrc.json *config.{ts,mjs} src tests .github/workflows public/solariq-offline.js",
+    "format:check": "prettier --check package.json tsconfig.json .prettierrc.json *config.{ts,mjs} src tests .github/workflows public/solariq-offline.js",
     "test": "vitest run",
     "test:smoke": "playwright test"
   },
   "dependencies": {
+    "jspdf": "4.2.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

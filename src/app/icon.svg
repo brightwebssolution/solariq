@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#047857"/>
+  <g id="solariq-mark">
+    <circle cx="44" cy="17" r="4.5" fill="#FBBF24"/>
+    <path d="M22 26h28l-8 18H14l8-18ZM18 35h28m-10-9-8 18M23 50h18" fill="none" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
