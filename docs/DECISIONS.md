@@ -55,3 +55,14 @@ The shared theme follows the operating system preference via CSS. An unconfigure
 | Reports | Pin jsPDF 4.2.1 for paginated text PDF downloads and vendor the original OFL Noto Sans font for broader character coverage. Use a text-only PDF surface and fixed trusted font URL. |
 | Indexing and contact | Gate canonical indexing on approved HTTPS origin and explicit release opt-in. Use informational contact and policy pages pending approved publication details. |
 | Browser security | Enforce baseline framing, base URL, form, object and worker directives in the production build. Exercise a stricter script/style candidate in report-only mode to observe Next-generated inline content. The release gate retains a full production CSP and HSTS review. |
+
+## Authentication and data decisions · 8 December 2026
+
+| Decision | Implementation |
+| --- | --- |
+| Server-managed sessions | Pin the Supabase SSR and JS SDKs. Keep account clients server-only, use HttpOnly session cookies, and scope refresh to the account path. Public navigation checks configuration without contacting Auth. |
+| Verification and recovery | Use six-digit emailed codes in forms. Use PKCE for Google and exact callback and return paths. OAuth and hosted email await actual provider configuration. |
+| Owned snapshots | Store one bounded versioned configuration with the engine request or two simulation requests. History stores inputs and version stamps for replay. Future dashboard writes use the engine parser. Direct rows are validated against the database envelope and remain untrusted for replay. |
+| Role boundary | Give users ordinary authenticated roles and column-level grants. Profile data carries no privileged role. Add an authoritative role source and administrator MFA with Phase 6. |
+| Account removal | Require current Auth identity, an email proof for that identity, and typed confirmation. Delete active provider identity and cascade owned records. Keep local saves. Owner-approved backup retention remains open. |
+| Abuse | Apply provider email and token controls and keep privileged credentials out of ordinary operations. Verify hosted IP handling and choose the production ingress rate policy before launch. |

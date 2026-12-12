@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { site } from "../../config/site";
+import { readAuthConfig } from "../../features/authentication/config";
 import { MobileNavigation } from "./mobile-navigation";
 import { ThemeControl } from "./theme-control";
 
@@ -64,6 +65,11 @@ export function SiteShell({ children }: Readonly<{ children: ReactNode }>) {
             <p>A product by {site.publisher}</p>
           </div>
           <nav aria-label="Footer">
+            {readAuthConfig() ? (
+              <Link href="/account" prefetch={false}>
+                Account
+              </Link>
+            ) : null}
             <Link href="/about" prefetch={false}>
               About
             </Link>

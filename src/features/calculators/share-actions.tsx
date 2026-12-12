@@ -9,10 +9,12 @@ export function ShareActions({
   draft,
   report,
   onImport,
+  accountPath,
 }: {
   draft: Draft;
   report: CalculatorReport | null;
   onImport: (draft: Draft) => Promise<string | null>;
+  accountPath?: string;
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,6 +40,22 @@ export function ShareActions({
         PDFs include your appliance labels.
       </p>
       <div className="action-row">
+        {accountPath ? (
+          <button
+            className="button"
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              void run(async () => {
+                const { saveDraft } = await import("./transfers");
+                saveDraft(sessionStorage, draft);
+                location.assign("/login?next=" + encodeURIComponent(accountPath));
+              })
+            }
+          >
+            Sign in and return
+          </button>
+        ) : null}
         <button
           className="button"
           type="button"
@@ -58,7 +76,10 @@ export function ShareActions({
           disabled={busy}
           onClick={() =>
             void run(async () => {
-              const { restoreDraft } = await import("./transfers");
+              const [{ restoreDraft }] = await Promise.all([
+                import("./transfers"),
+                import("./orchestration"),
+              ]);
               const result = restoreDraft(localStorage, draft.mode);
               if (!result.ok) {
                 setMessage(result.message);

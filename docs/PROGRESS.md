@@ -1,6 +1,6 @@
 # SolarIQ development handover
 
-**8 December 2026 · Phase 3 complete for local review. Phase 4 awaits explicit approval.** The Phase 0 proposals approved by the owner are recorded in [DECISIONS.md](DECISIONS.md). [TASKS.md](TASKS.md) remains the source of phase gates.
+**9 December 2026 · Phase 3 published to GitHub. Phase 4 verified locally and ready for review.** The Phase 0 proposals approved by the owner are recorded in [DECISIONS.md](DECISIONS.md). [TASKS.md](TASKS.md) remains the source of phase gates.
 
 ## Implemented foundation
 
@@ -275,3 +275,83 @@ The performance scores remain below the 95+ development target. The lab traces a
 The release dependencies remain canonical domain and publication approval, contact and legal review, final CSP/HSTS, supported-device and assistive-technology testing, hosted CI and field performance evidence.
 
 Git stayed local on `main`. The approved Phase 2 commit is `1276c92`. The Phase 3 working tree is unstaged and its exact file inventory and representative screenshots are in the local verification evidence.
+
+## Phase 4 · Authentication and owned data
+
+The approved Phase 3 snapshot was committed as `6557098` after matching all 62 paths to the handover inventory and passing the staged secret scan. The authorized push was verified against `origin/main`. Phase 4 work remains unstaged in the working tree.
+
+### Routes and architecture
+
+The existing public route inventory and non-indexable share page are unchanged. Accounts add `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, `/auth/callback` and protected `/account`. Account forms and server-side provider integration live under `src/features/authentication` and `src/lib/supabase`. The only Proxy matcher is the account path. [Architecture](ARCHITECTURE.md) and [deployment runbook](DEPLOYMENT.md) describe the boundaries and external setup.
+
+The only new app dependencies are pinned `@supabase/ssr@0.12.7`, its compatible `@supabase/supabase-js@2.120.0` peer and `server-only@0.0.1`. The latter enforces the server module boundary. The client account forms use the existing React and Next.js modules. The public tools remain guest-first.
+
+### Database evidence
+
+`20261208000100_owned_data.sql` applied to a disposable PostgreSQL 16.16 database. Nine direct PostgREST 16.7 tests passed with two signed fixture users and an anonymous client. Each of the five tables denied anonymous reads and writes and denied cross-owner access. The test also verified owner writes, ownership-change rejection, cross-owner report reference rejection, invalid and expired tokens, and oversized or malformed configuration envelopes. The rollback-wrapped SQL fixture verified account deletion cascades and preservation of the other user's records in all five tables. The native Data API fixture supplied the Auth identity rows separately from live provider authentication.
+
+### Phase 3 performance findings
+
+The Phase 3 Lighthouse artifacts reported 693–872 ms of total blocking time, with the slower host warning and long tasks attributed to initial framework execution and hydration. The original 1.06-second restore was a cold interaction rather than a JSON parsing benchmark. In the repeated baseline trace with the same 360 px Pixel 7 context and 4× CPU setting, the restore took 1,372 ms. JSON parsing took 1.5 ms. Two module fetches started at 17–19 ms and the dependent calculation chunk waited until 382 ms. Four main-thread tasks took 111–433 ms each. This trace captures module transfer and main-thread work, with calculation validation and result rendering both in the interaction.
+
+Phase 4 starts the independent transfer and calculation module imports together on explicit restore. Core validation, version checks, numerical semantics and tabular output remain in place. Physical-device performance and field Core Web Vitals are release evidence.
+
+### Phase 4 browser measurements
+
+The Phase 4 production build used the same 360 px mobile context and 4× CPU setting as the Phase 3 JavaScript measurements above. Calculator initialization grew by 236 gzip bytes. Home, editorial routes and share used the same measured bytes. Deferred calculation, chart, PDF and PDF font sizes also matched the Phase 3 measurements. Interaction timings are individual test runs on the development host.
+
+| Route | Phase 3 initial gzip bytes | Phase 4 initial gzip bytes | Phase 3 result | Phase 4 result |
+| --- | ---: | ---: | ---: | ---: |
+| `/` | 141,855 | 141,855 | — | — |
+| `/battery-runtime-calculator` | 156,369 | 156,605 | 428 ms | 300 ms |
+| `/solar-panel-calculator` | 156,369 | 156,605 | 475 ms | 225 ms |
+| `/solar-battery-calculator` | 156,369 | 156,605 | 441 ms | 400 ms |
+| `/solar-system-sizing` | 156,369 | 156,605 | 340 ms | 287 ms |
+| `/compare` | 156,369 | 156,605 | 671 ms | 357 ms |
+| `/appliance-wattage-guide`, `/how-it-works`, `/about`, `/contact`, `/privacy`, `/terms` | 144,207 each | 144,207 each | — | — |
+| `/share` | 144,016 | 144,016 | — | — |
+
+The maximum supported guest restore rendered in 753 ms, compared with 1,372 ms in the targeted baseline trace and 1,060 ms in the original Phase 3 run. The first chart took 191 ms versus 139 ms in Phase 3. All audited public routes stayed within the initial JavaScript budgets. The browser run recorded zero enforced CSP violations. The candidate CSP still produced report-only script diagnostics.
+
+Lighthouse 13.7.0 mobile reported the results below. It again flagged the host CPU and also reported a cache-clearing timeout on the battery runtime route. Local fixture work overlapped with the audits. The measured blocking times and score drops warrant a repeat on an idle host and supported devices before release. The preview stayed noindex and its Lighthouse SEO score was 66 on each route.
+
+| Route | Phase 3 performance | Phase 4 performance | Phase 3 LCP | Phase 4 LCP | Phase 3 TBT | Phase 4 TBT |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `/` | 81 | 74 | 1.19 s | 1.16 s | 789 ms | 1,506 ms |
+| `/battery-runtime-calculator` | 83 | 71 | 1.13 s | 0.83 s | 693 ms | 2,733 ms |
+| `/solar-battery-calculator` | 80 | 77 | 1.35 s | 0.81 s | 872 ms | 1,160 ms |
+
+All three Phase 4 routes measured zero CLS and scored 100 for accessibility and 96 for best practices. These are local lab results. Field Core Web Vitals, including INP, are pending.
+
+### Build, security and browser verification
+
+Formatting, lint, TypeScript and the production build passed. Vitest passed all 130 tests in seven suites. The high-severity dependency audit reported no known vulnerabilities. Gitleaks passed against a copy of the tracked and nonignored source files. An initial generic-key detection matched a fixed test user UUID in the cascade fixture. The SQL now uses its existing declared fixture identifier for both deletion and assertions. A separate scan of 23 emitted browser scripts from the configured build found no privileged module or credential markers.
+
+The unauthenticated production browser matrix recorded 33 passes, 11 scoped skips and one Firefox shell timeout involving the Windows headless compositor. An isolated retry inside the sandbox crashed opening an empty tab. Outside the sandbox, the targeted Firefox production shell test passed on the same machine. The standalone local preview check also focused the skip link first, fit a 320 px viewport and reported zero axe violations. Chromium and WebKit passed the applicable shell and calculated-form accessibility tests. The account entry smoke checks passed in all three browsers with Supabase unset. The configured account tests use a live local Auth instance and a mail capture service.
+
+Both configured Chromium production scenarios passed against Supabase Auth 2.199.0, disposable PostgreSQL 16.16 and loopback SMTP capture. The Windows fixture used the standard Go listener in place of the upstream Unix-specific socket option. The tests covered anonymous and malformed-cookie access, safe callback failure, 320 px reflow, keyboard password controls, axe, email registration and verification, resuming the guest setup, private cache exclusion, logout, password recovery, reauthentication and verified hard deletion. A final database assertion confirmed removal of the Auth row. The disposable services were stopped after the tests.
+
+### Session safety and account continuity
+
+The account Proxy refreshes Supabase's cookie session only on `/account`. The protected page and mutations independently verify the user with Supabase Auth. Account responses use private no-store caching and noindex headers. Account forms use a strict origin-only referrer policy to preserve origin validation on native form submission. The OAuth callback uses no-referrer and exchanges the PKCE code server-side. Confirmation and recovery use explicit verification codes. The privileged client is server-only, confined to deletion after fresh identity proof. The provider performs hard deletion and PostgreSQL cascades remove the owner's related rows. The [database schema](DATABASE-SCHEMA.md) and [threat model](THREAT-MODEL.md) cover grant boundaries, the data model, retention and provider controls.
+
+The calculator stores a one-time continuation in the current tab's session storage and opens the account flow only after explicit user action. The calculator revalidates the configuration on return. Account entry does not upload local guest data. The existing guest storage, share, export and offline pathways remain independently available.
+
+### Phase 4 file inventory
+
+| Area | Files |
+| --- | --- |
+| Account UI and routes | `src/app/(account)/` for the account layout, styles, and six pages, and `src/app/auth/callback/route.ts` |
+| Authentication services | `src/features/authentication/{actions.ts,auth-form.tsx,auth-page.tsx,config.ts,policy.ts,policy.test.ts}`, `src/lib/supabase/{server.ts,privileged.ts}`, and `src/proxy.ts` |
+| Configuration validation | `src/features/account/{snapshot.ts,snapshot.test.ts}` |
+| Guest UI and continuity | `src/components/layout/site-shell.tsx`, `src/content/public-pages.ts`, and `src/features/calculators/{calculator-page.tsx,calculator.tsx,share-actions.tsx}` |
+| Database and mail | `supabase/config.toml`, `supabase/migrations/20261208000100_owned_data.sql`, and `supabase/templates/{confirmation,magic-link,password-changed,recovery}.html` |
+| Verification | `tests/database/{native-prelude.sql,rls.mjs,cascade.sql}` and `tests/smoke/account-{configured,email,unconfigured}.spec.ts` |
+| Configuration and dependencies | `.env.example`, `.gitignore`, `next.config.ts`, `package.json`, and `pnpm-lock.yaml` |
+| Handover | `README.md`, `SECURITY.md`, and `docs/{ARCHITECTURE,DATABASE-SCHEMA,DECISIONS,DEPLOYMENT,PROGRESS,TASKS,TESTING-STRATEGY,THREAT-MODEL}.md` |
+
+### Remaining release setup and proposed Phase 5
+
+A hosted verification environment needs the Supabase URL and publishable key, a server-side secret key for deletion, the approved redirect URLs, and verified SMTP with the supplied confirmation and recovery templates. Hosted email delivery and Google sign-in remain release blockers. Enable Google after configuring the provider and running the hosted redirect and sign-in checks. The [deployment runbook](DEPLOYMENT.md) lists the variables and provider configuration. Phase 4 is ready for owner review. Phase 5 requires separate approval.
+
+After approval, implement saved systems and personal appliances first, followed by calculation history, reports and settings. Use the authenticated server and RLS paths for every mutation. Keep private results out of shared caches and add cross-owner and retry tests for normal workflows. Offer guest import as a separate, explicit action with a preview, validation and safe duplicate handling.

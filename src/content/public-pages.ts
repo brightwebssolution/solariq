@@ -218,6 +218,14 @@ export const pages = {
         "A share link includes the calculation setup in its URL fragment and omits custom appliance names. Anyone with the link can read the settings. PDF reports may include appliance labels. Store and share downloaded files with care.",
       ],
       [
+        "Optional accounts",
+        "Where enabled, Supabase Auth handles your email address, authentication credentials and session. Google sign-in shares basic identity information with SolarIQ when you choose it. SolarIQ uses an account identifier to protect cloud records and does not upload guest configurations when you sign in.",
+      ],
+      [
+        "Account deletion",
+        "The account page offers deletion after you confirm your request with an email code. Deleting your account removes its identity and related records from the active SolarIQ database. Your browser saves, downloaded files, Google account and independently retained backup copies follow their own retention rules.",
+      ],
+      [
         "Launch policy",
         "The formal privacy policy, hosting-log retention and contact channel are pending launch review.",
       ],

@@ -6,6 +6,8 @@ const previewScriptPolicy =
   "script-src 'self'; style-src 'self'; base-uri 'none'; object-src 'none'";
 
 const nextConfig: NextConfig = {
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   poweredByHeader: false,
   async headers() {
     return [
@@ -24,6 +26,26 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
+      ...[
+        "/login",
+        "/register",
+        "/verify-email",
+        "/forgot-password",
+        "/reset-password",
+        "/account/:path*",
+        "/auth/:path*",
+      ].map((source) => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          // Native same-origin form submissions need an Origin header before hydration.
+          {
+            key: "Referrer-Policy",
+            value: source.startsWith("/auth/") ? "no-referrer" : "strict-origin",
+          },
+        ],
+      })),
       { source: "/solariq-offline.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

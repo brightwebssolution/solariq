@@ -18,3 +18,13 @@ For the local Chromium, Firefox and WebKit matrix, install the Playwright browse
 Windows headless Firefox uses a software compositor preference for stability. The Playwright worker skips the calculated-form axe scan on that platform after repeated renderer crashes. A standalone Firefox context on the same build passed the full calculator scan with the compositor preference. Chromium and WebKit retain the full calculator scan in the suite, and Firefox retains both shell scans. Verify calculator contrast and native WebKit tab traversal on supported release hardware.
 
 Measure initial and deferred script requests with a fresh Chromium context, and record benchmark hardware, throttling, route and action timings. Include mobile-emulated form interaction, a profile-and-load stress case, and separate Lighthouse results. Physical Android and field percentile data require separate evidence.
+
+## Accounts and database verification · Phase 4
+
+Run the normal quality commands against a production build with Supabase settings absent. The account smoke test checks unavailable states, private headers and an intact guest calculation. The configured account smoke test covers anonymous route protection, a rejected callback, password visibility by keyboard, 320 px reflow and a calculator-independent account layout.
+
+For live browser email verification, use the disposable local Auth and email fixture. Set `SOLARIQ_TEST_MAIL_URL` to a loopback test service exposing the current fixture code at `GET /messages?to=<email>&purpose=<type>`. The browser test registers a unique fixture mailbox, verifies email, resumes a guest configuration, logs out, resets the password, signs in again and deletes the test account. Use captured email for this run. Live Google and hosted SMTP are separate provider checks.
+
+Run `pnpm test:rls` against a fresh local direct PostgREST API. Set `SOLARIQ_TEST_DB_API` to its loopback API prefix, `SOLARIQ_TEST_USER_A`, `SOLARIQ_TEST_USER_B`, `SOLARIQ_TEST_TOKEN_A` and `SOLARIQ_TEST_TOKEN_B` to two disposable verified identities, and `SOLARIQ_TEST_API_KEY` to the local gateway's publishable key where required. `SOLARIQ_TEST_EXPIRED_TOKEN` exercises signed expiration when available. The suite checks anonymous grants, own operations, cross-user isolation, ownership changes, foreign references, payload constraints and role changes. Direct database/API traffic is separate from browser authentication checks.
+
+The Windows native verification used real PostgreSQL 16.16 and PostgREST 16.7. A disposable prelude supplied the Auth identity rows and JWT owner function when testing outside the Supabase CLI. The nine direct API checks and an additional SQL cascade check passed. The cascade fixture rolls back its test transaction.

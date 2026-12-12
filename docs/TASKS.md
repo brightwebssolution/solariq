@@ -4,7 +4,7 @@ Each phase requires approval to start and a verification report before the next 
 - [x] 1 Foundation: scaffold Next.js, strict TS, pnpm, design tokens, lint/test/build scripts, CI, env validation; clean build.
 - [x] 2 Engine: implement pure modules and all golden/edge/conservation tests; no UI formulas.
 - [x] 3 Public UI: calculators, catalog, comparison, simulation, share/local save, PDF, editorial pages; guest E2E and accessibility.
-- [ ] 4 Auth/data: migrations, RLS, Google/email flows, recovery, server auth; two-user isolation tests.
+- [x] 4 Auth/data: migrations, RLS, Google/email flows, recovery, server auth; two-user isolation tests. Local verification complete. Hosted Google and SMTP checks remain release gates.
 - [ ] 5 Dashboard: saved systems, personal appliances, history, reports, settings, deletion and guest import; CRUD E2E.
 - [ ] 6 Admin: catalog, feedback, audit; role denial tests and no broad user browsing.
 - [ ] 7 QA: full CI, threat review, mobile/SEO/Lighthouse, fix defects; document measured vs target.

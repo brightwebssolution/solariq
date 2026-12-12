@@ -37,7 +37,7 @@ function Problems({
   );
 }
 
-export function Calculator({ mode }: { mode: CalculatorMode }) {
+export function Calculator({ mode, accountPath }: { mode: CalculatorMode; accountPath?: string }) {
   const [draft, setDraft] = useState(() => createDraft(mode));
   const [interactive, setInteractive] = useState(false);
   useEffect(() => {
@@ -116,7 +116,23 @@ export function Calculator({ mode }: { mode: CalculatorMode }) {
 
   useEffect(() => {
     const hash = window.location.hash;
-    if (!hash.startsWith("#config=")) return;
+    if (!hash.startsWith("#config=")) {
+      const url = new URL(location.href);
+      if (accountPath && url.searchParams.get("resume") === "1") {
+        url.searchParams.delete("resume");
+        history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+        void import("./transfers")
+          .then(async ({ restoreDraft, removeDraft }) => {
+            const result = restoreDraft(sessionStorage, mode);
+            if (!result.ok) return;
+            const error = await importDraft(result.draft);
+            if (!error) removeDraft(sessionStorage, mode);
+            setNotice(error ?? "Your guest configuration is ready on this device.");
+          })
+          .catch(() => setNotice("The guest configuration could not be restored."));
+      }
+      return;
+    }
     let active = true;
     void import("./transfers")
       .then(async ({ decodeShare }) => {
@@ -136,7 +152,7 @@ export function Calculator({ mode }: { mode: CalculatorMode }) {
     return () => {
       active = false;
     };
-  }, [importDraft]);
+  }, [accountPath, importDraft, mode]);
 
   return (
     <div className="calculator-wrapper">
@@ -238,7 +254,12 @@ export function Calculator({ mode }: { mode: CalculatorMode }) {
         </section>
       </div>
       <fieldset className="calculator-tools" aria-label="Calculator tools" disabled={!interactive}>
-        <ShareActions draft={draft} report={report} onImport={importDraft} />
+        <ShareActions
+          draft={draft}
+          report={report}
+          onImport={importDraft}
+          accountPath={accountPath}
+        />
         <OfflineControl prepareCode={prepareCore} />
       </fieldset>
     </div>
