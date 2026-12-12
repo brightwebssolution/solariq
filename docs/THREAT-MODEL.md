@@ -21,3 +21,6 @@ Same-origin POST checking and Next.js Server Actions guard browser mutations. Pr
 User metadata, profile preferences and browser fields grant no elevated permissions. The account deletion action uses the current verified user ID and requires proof from the same inbox, followed by an exact typed confirmation. The service credential is restricted to the provider deletion call. The cascade applies only to this user. Hosted backups and provider account deletion have separate retention and control.
 
 Private response caching stays disabled. The calculator worker accepts only its established public route and static asset allowlist. Auth email cooldowns, request thresholds and token verification limits come from Supabase. Hosted ingress limits and trusted end-user IP handling need release approval. Future privileged accounts require a server-managed role source and administrator MFA.
+# Catalog boundary
+
+Public catalog updates are bounded, versioned and schema-validated. Only the publication projection is exposed. Manufacturer links are HTTPS and remain outbound links. Private request content stays out of the projection and must not be fetched by a privileged server without explicit SSRF controls. Publishing, MFA and audit are Phase 6 gates.

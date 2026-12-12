@@ -7,12 +7,16 @@ import {
 } from "../../core/energy";
 import type { CalculatorMode } from "../../content/public-pages";
 import type { Draft, Fields, LoadDraft } from "./draft";
+import type { EquipmentReference } from "../equipment/catalog";
+import { makeBattery } from "../../core/energy/battery";
+import { parseRequest, resolveAssumptions } from "../../core/energy/validation";
 
 type RuntimeCalculation = Extract<SuccessfulCalculation, { mode: "runtime" }>;
 export type ReportMember = {
   label: string;
   calculation: SuccessfulCalculation;
   batteryOnly?: RuntimeCalculation;
+  equipment?: EquipmentReference;
 };
 export type CalculatorReport = {
   ok: true;
@@ -62,14 +66,22 @@ function readAppliance(load: LoadDraft) {
   };
 }
 
-function inverter(f: Fields) {
+function inverter(f: Fields, second = false, independent = false) {
   return {
     kind: f.inverterKind,
     state: f.inverterState,
     acEfficiencyBasis: f.efficiencyBasis,
     ...optionalNumber("idleW", f.inverterIdle),
-    ...optionalNumber("maxContinuousOutputW", f.inverterMaximum),
-    ...optionalNumber("maxSurgeOutputW", f.inverterSurge),
+    ...optionalNumber(
+      "maxContinuousOutputW",
+      second
+        ? f.secondInverterMaximum || (independent ? "" : f.inverterMaximum)
+        : f.inverterMaximum,
+    ),
+    ...optionalNumber(
+      "maxSurgeOutputW",
+      second && (independent || f.secondInverterMaximum) ? "" : f.inverterSurge,
+    ),
   };
 }
 
@@ -87,7 +99,12 @@ function battery(f: Fields, second = false) {
   const capacity =
     !second && f.batteryUnit === "V_Ah"
       ? { unit: "V_Ah", voltageV: number(f.voltage), capacityAh: number(f.ampHours) }
-      : { unit: "Wh", wattHours: number(second ? f.secondBatteryWh : f.batteryWh) };
+      : {
+          unit: "Wh",
+          wattHours:
+            number(second ? f.secondBatteryWh : f.batteryWh) *
+            (!second && f.batteryUnit === "kWh" ? 1000 : 1),
+        };
   return {
     ...policy(f),
     basis: f.batteryBasis,
@@ -97,6 +114,18 @@ function battery(f: Fields, second = false) {
     ...optionalNumber("maxChargeInputW", f.chargerInput),
     ...optionalNumber("maxStoredChargeW", f.storedCharge),
   };
+}
+
+export function previewBattery(fields: Fields, second = false) {
+  const parsed = parseRequest({
+    mode: "runtime",
+    appliances: [],
+    battery: battery(fields, second),
+  });
+  return parsed.ok && parsed.data.mode === "runtime"
+    ? makeBattery(parsed.data.battery, resolveAssumptions(parsed.data.overrides))
+        .availableDischargeWh
+    : null;
 }
 
 function makeSource(f: Fields, simulated: boolean, second = false, comparison = false) {
@@ -178,7 +207,10 @@ export function buildRequest(draft: Draft, second = false) {
   const mode = draft.mode;
   const overrides = assumptions(f, mode);
   if (mode === "solar") return { mode, overrides, source: makeSource(f, false) };
-  const loads = { appliances: draft.loads.map(readAppliance), inverter: inverter(f) };
+  const loads = {
+    appliances: draft.loads.map(readAppliance),
+    inverter: inverter(f, second, !!draft.equipment?.primary),
+  };
   if (mode === "sizing") {
     return {
       mode,
@@ -205,7 +237,7 @@ function batteryOnly(draft: Draft, second: boolean): RuntimeCalculation | undefi
   const result = calculateEnergy({
     mode: "runtime",
     overrides: assumptions(f, "runtime"),
-    inverter: inverter(f),
+    inverter: inverter(f, second, !!draft.equipment?.primary),
     appliances: draft.loads.map(readAppliance),
     battery: battery(f, second),
   });
@@ -265,6 +297,7 @@ export function calculateDraft(draft: Draft): CalculatorOutcome {
         label: index === 0 ? "System A" : "System B",
         calculation,
         batteryOnly: batteryOnly(draft, index === 1),
+        equipment: index === 0 ? draft.equipment?.primary : draft.equipment?.secondary,
       })),
     };
   }
@@ -277,6 +310,7 @@ export function calculateDraft(draft: Draft): CalculatorOutcome {
       {
         label: "Your estimate",
         calculation,
+        equipment: draft.equipment?.primary,
         batteryOnly: calculation.mode === "simulation" ? batteryOnly(draft, false) : undefined,
       },
     ],

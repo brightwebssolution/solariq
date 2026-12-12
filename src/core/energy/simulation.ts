@@ -63,9 +63,10 @@ export function simulateEnergy(
   const battery = makeBattery(input.battery, assumptions);
   const loads = prepareLoads(input.appliances);
   const boundaries = new Set([0, DAY_MINUTES]);
-  for (const minute of loadBoundaries(loads)) {
-    boundaries.add(clockMinute(minute - startMinute + DAY_MINUTES));
-  }
+  const demandBoundaries = new Set(
+    loadBoundaries(loads).map((minute) => clockMinute(minute - startMinute + DAY_MINUTES)),
+  );
+  for (const minute of demandBoundaries) boundaries.add(minute);
   for (const minute of solarTimeline.boundaries) {
     boundaries.add(clockMinute(minute - startMinute + DAY_MINUTES));
   }
@@ -89,6 +90,8 @@ export function simulateEnergy(
   }[] = [];
 
   let segment = 0;
+  let appliance = loadAt(loads, startMinute);
+  let demand = busDemand(appliance, assumptions, input.inverter);
   for (let stepStart = 0; stepStart < DAY_MINUTES; stepStart += stepMinutes) {
     const stepStartStoredWh = storedWh;
     const step = emptyLedger();
@@ -98,8 +101,11 @@ export function simulateEnergy(
       const to = timeline[segment];
       const minute = clockMinute(startMinute + from);
       const hours = minutesToHours(to - from);
-      const appliance = loadAt(loads, minute);
-      const demand = busDemand(appliance, assumptions, input.inverter);
+      // Solar samples and report steps can split a span with unchanged appliance demand.
+      if (from !== 0 && demandBoundaries.has(from)) {
+        appliance = loadAt(loads, minute);
+        demand = busDemand(appliance, assumptions, input.inverter);
+      }
       const power = solarTimeline.at(minute);
       const estimate = assessPower(
         appliance,

@@ -72,6 +72,18 @@ function verifyBalance(
 }
 
 describe("simulation fixtures and event timing", () => {
+  it("keeps demand constant between appliance boundaries across midnight", () => {
+    const { result } = simulate({
+      startMinute: 23 * 60 + 58,
+      stepMinutes: 1,
+      appliances: [dc(60, 23 * 60 + 59, 2)],
+    });
+    expect(result.intervals.slice(0, 5).map(({ energy }) => energy.requestedDcApplianceWh)).toEqual(
+      [0, 1, 1, 1, 0],
+    );
+    expect(result.totals.requestedDcApplianceWh).toBe(3);
+  });
+
   it("matches the one-hour charge fixture and each of its five-minute steps", () => {
     const { result } = simulate({
       appliances: [dc(100, 0, 60)],

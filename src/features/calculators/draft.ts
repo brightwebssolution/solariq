@@ -1,4 +1,5 @@
 import type { CalculatorMode } from "../../content/public-pages";
+import type { EquipmentReference } from "../equipment/catalog";
 
 export const loadLimit = 100;
 export const profileLimit = 12_000;
@@ -48,6 +49,7 @@ export const defaultFields = {
   solarHeadroom: "0",
   batteryShare: "",
   secondBatteryWh: "1600",
+  secondInverterMaximum: "",
   secondArrayWatts: "600",
   lowerAcEfficiency: "85",
   higherAcEfficiency: "95",
@@ -68,7 +70,12 @@ export type LoadDraft = {
   surge: string;
   extraWindows?: { start: string; end: string }[];
 };
-export type Draft = { mode: CalculatorMode; fields: Fields; loads: LoadDraft[] };
+export type Draft = {
+  mode: CalculatorMode;
+  fields: Fields;
+  loads: LoadDraft[];
+  equipment?: { primary?: EquipmentReference; secondary?: EquipmentReference };
+};
 
 export const emptyLoad: LoadDraft = {
   name: "",

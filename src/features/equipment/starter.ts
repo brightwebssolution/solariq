@@ -1,0 +1,101 @@
+import { parseCatalog } from "./catalog";
+
+const ecoflow = "https://ng.ecoflow.com/pages/portable-power-station";
+const bundle = "https://ng.ecoflow.com/pages/ecoflow-power-bundle";
+const delta = "https://ng.ecoflow.com/collections/delta-series-portable-power-stations";
+const starter = parseCatalog({
+  version: 2,
+  archivedIds: [],
+  records: [
+    ...[
+      ["ecoflow-river-2-ng", "EcoFlow", "RIVER", "RIVER 2", 256, 300, ecoflow],
+      ["ecoflow-river-2-max-ng", "EcoFlow", "RIVER", "RIVER 2 Max", 512, 500, ecoflow],
+      ["ecoflow-river-2-pro-ng", "EcoFlow", "RIVER", "RIVER 2 Pro", 768, 800, ecoflow],
+      ["ecoflow-river-3-plus-ng", "EcoFlow", "RIVER", "RIVER 3 Plus", 286, 600, ecoflow],
+      [
+        "ecoflow-delta-2-max-ng",
+        "EcoFlow",
+        "DELTA",
+        "DELTA 2 Max",
+        2048,
+        2400,
+        "https://ng.ecoflow.com/collections/all-portable-power-stations/products/delta-2-max-portable-power-station",
+      ],
+      ["ecoflow-delta-3-ng", "EcoFlow", "DELTA", "DELTA 3", 1024, 1800, bundle],
+      ["ecoflow-delta-3-classic-ng", "EcoFlow", "DELTA", "DELTA 3 Classic", 1024, 1800, delta],
+      ["ecoflow-delta-3-max-ng", "EcoFlow", "DELTA", "DELTA 3 Max", 2048, 2400, delta],
+      ["ecoflow-delta-3-ultra-ng", "EcoFlow", "DELTA", "DELTA 3 Ultra", 3072, 3600, delta],
+      [
+        "ecoflow-delta-3-1000-air-ng",
+        "EcoFlow",
+        "DELTA",
+        "DELTA 3 1000 Air",
+        960,
+        500,
+        "https://ng.ecoflow.com/pages/solar-generators",
+      ],
+      [
+        "bluetti-ac70-ng",
+        "BLUETTI",
+        "AC",
+        "AC70",
+        768,
+        1000,
+        "https://ng.bluettipower.com/collections/ac-series",
+      ],
+      [
+        "bluetti-ac70p-ng",
+        "BLUETTI",
+        "AC",
+        "AC70P",
+        864,
+        1000,
+        "https://ng.bluettipower.com/collections/ac-series",
+      ],
+      [
+        "bluetti-ac200max-ng",
+        "BLUETTI",
+        "AC",
+        "AC200MAX",
+        2048,
+        2200,
+        "https://ng.bluettipower.com/pages/portable-power-station",
+      ],
+    ].map(([id, manufacturer, series, model, capacityWh, continuousAcW, url]) => ({
+      id,
+      manufacturer,
+      series,
+      model,
+      capacityWh,
+      continuousAcW,
+      sources: [url],
+      category: "portable-power-station",
+      region: "NG",
+      specVersion: 1,
+      capacityBasis: "nominal",
+      verifiedOn: "2026-12-09",
+      status: "published",
+    })),
+    {
+      id: "oraimo-powerstation-1000-ng",
+      manufacturer: "oraimo",
+      series: "PowerStation",
+      model: "PowerStation 1000",
+      modelNumber: "OPS-7101U",
+      capacityWh: 896,
+      continuousAcW: 1000,
+      sources: [
+        "https://www.oraimo.com/en/product/1000w-stable-2000w-peak-runs-major-appliances-powerstation-1000",
+        "https://ng.oraimo.com/blogs/power/protable-power-station-1000-w-a-reliable-backup-for-power-outages",
+      ],
+      category: "portable-power-station",
+      region: "NG",
+      specVersion: 1,
+      capacityBasis: "nominal",
+      verifiedOn: "2026-12-12",
+      status: "published",
+    },
+  ],
+});
+if (!starter) throw new Error("The built-in equipment catalog is invalid.");
+export const starterCatalog = starter;

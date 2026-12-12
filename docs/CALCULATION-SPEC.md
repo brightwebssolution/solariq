@@ -110,3 +110,8 @@ The caps constrain untrusted calculation cost and serialized record count. They 
 | 1,350 Wh daily bus demand, 4.5 PSH, 0.75 derate, 0.95 charge efficiency | 410.526316 W solar for a 50% battery-served share and 421.052632 W for a 100% share |
 
 See [TESTING-STRATEGY.md](TESTING-STRATEGY.md) and [PROGRESS.md](PROGRESS.md) for executable coverage and measured verification.
+# Phase 4.1 energy ledger extension
+
+Runtime returns an additive energy ledger using the same battery-side loads and runtime, without changing the version 1.0.0 request or assumptions. Each demand component in watts is multiplied by elapsed hours for the corresponding watt-hours. The ledger distinguishes appliance energy, AC/DC conversion, active idle draw and retained energy. Retained energy is the lesser of starting stored energy and the reserve threshold when a result is estimable. A null ledger is used for undefined runtime or a known hardware overload. Utilization uses declared nominal capacity as its denominator and is omitted for declared usable capacity and solar-assisted results. The solar simulation keeps its existing storage and solar ledger.
+
+Illustrative AC scenarios are 95%, 90% and 85%. DC assumptions retain their prior values. The 1,000 Wh golden case with 50 Wh reserve, 100 W AC, 90% incremental efficiency and 10 W idle yields 7.844 h, 784.4 Wh delivered, 87.2 Wh conversion loss and 78.4 Wh idle loss.

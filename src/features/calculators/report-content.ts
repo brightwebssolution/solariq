@@ -44,6 +44,7 @@ export function resultsMetrics(member: ReportMember): Metric[] {
               : quantity(r.runtimeHours, "h"),
         ],
         ["Available battery energy", energy(r.battery.availableDischargeWh)],
+        ["Estimated energy delivered to appliances", energy(r.energy.deliveredWh)],
         ["Total appliance load", quantity(r.applianceDemand.acW + r.applianceDemand.dcW, "W")],
         ["Battery-side demand", quantity(r.demand.totalW, "W")],
         ["AC conversion loss", quantity(r.demand.acLossW, "W")],
@@ -100,6 +101,7 @@ export function resultsMetrics(member: ReportMember): Metric[] {
       const t = r.totals;
       return [
         ["End-of-day battery charge", quantity(r.finalSoc * 100, "%")],
+        ["Final stored battery energy", energy(r.finalStoredWh)],
         ["Battery-only runtime", quantity(member.batteryOnly?.result.runtimeHours, "h")],
         ["Declared battery capacity", energy(r.battery.declaredCapacityWh)],
         ["Available energy at start", energy(r.battery.availableDischargeWh)],
@@ -199,6 +201,20 @@ export function reportAssumptions(member: ReportMember): Metric[] {
     ["Engine version", c.engineVersion],
     ["Assumptions version", c.assumptionsVersion],
   ];
+  if (member.equipment) {
+    const ref = member.equipment;
+    result.push(
+      ["Equipment reference", ref.id],
+      [
+        "Specification and catalog versions",
+        String(ref.specVersion) + " / " + String(ref.catalogVersion),
+      ],
+      [
+        "Original equipment ratings",
+        energy(ref.capacityWh) + " / " + quantity(ref.continuousAcW, "W AC"),
+      ],
+    );
+  }
   if (c.mode !== "solar") {
     result.push(
       ["AC efficiency", quantity(a.acEfficiency * 100, "%")],

@@ -132,6 +132,90 @@ function Chart({
   return <LoadedChart result={result} />;
 }
 
+function EnergyBreakdown({ member }: { member: ReportMember }) {
+  const calculation = member.calculation;
+  if (calculation.mode !== "runtime" && calculation.mode !== "simulation") return null;
+  const battery = calculation.result.battery;
+  const runtime = calculation.mode === "runtime" ? calculation.result.energy : null;
+  const delivered = runtime?.deliveredWh ?? null;
+  const capacityLabel = battery.basis === "nominal" ? "rated capacity" : "declared usable capacity";
+  return (
+    <details className="result-disclosure">
+      <summary>Where does the remaining energy go?</summary>
+      <dl className="metric-list">
+        <div>
+          <dt>
+            {battery.basis === "nominal" ? "Rated battery capacity" : "Declared usable capacity"}
+          </dt>
+          <dd>{energy(battery.declaredCapacityWh)}</dd>
+        </div>
+        <div>
+          <dt>Starting stored energy</dt>
+          <dd>{energy(battery.initialStoredWh)}</dd>
+        </div>
+        <div>
+          <dt>Available battery energy</dt>
+          <dd>{energy(battery.availableDischargeWh)}</dd>
+        </div>
+        <div>
+          <dt>Reserve threshold</dt>
+          <dd>{energy(battery.reserveWh)}</dd>
+        </div>
+        {runtime ? (
+          <>
+            {delivered !== null ? (
+              <div>
+                <dt>Estimated energy delivered to appliances</dt>
+                <dd>{energy(delivered)}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Retained battery energy</dt>
+              <dd>{energy(runtime.retainedWh)}</dd>
+            </div>
+            <div>
+              <dt>AC conversion losses</dt>
+              <dd>{energy(runtime.acLossWh)}</dd>
+            </div>
+            <div>
+              <dt>DC conversion losses</dt>
+              <dd>{energy(runtime.dcLossWh)}</dd>
+            </div>
+            <div>
+              <dt>Inverter idle consumption</dt>
+              <dd>{energy(runtime.inverterIdleWh)}</dd>
+            </div>
+            <div>
+              <dt>DC overhead</dt>
+              <dd>{energy(runtime.dcIdleWh)}</dd>
+            </div>
+          </>
+        ) : null}
+      </dl>
+      {delivered !== null && runtime?.utilization != null ? (
+        <>
+          <meter
+            className="energy-meter"
+            min={0}
+            max={battery.declaredCapacityWh}
+            value={delivered}
+            aria-label={"Estimated appliance energy as a share of " + capacityLabel}
+          />
+          <p>
+            An estimated {quantity(runtime.utilization * 100, "%")} of {capacityLabel} reaches your
+            appliances under these conditions.
+          </p>
+        </>
+      ) : null}
+      <p className="help">
+        {runtime
+          ? "Reserve stays in the battery. Conversion and idle overhead consume energy. Battery condition and starting charge can also reduce the available energy."
+          : "Solar and battery flows are tracked separately in the daily ledger. Final stored energy and unmet demand describe different parts of the simulation."}
+      </p>
+    </details>
+  );
+}
+
 function MemberDetails({ member, comparison }: { member: ReportMember; comparison: boolean }) {
   const warnings = member.calculation.warnings;
   const notes = recommendations(member);
@@ -139,6 +223,7 @@ function MemberDetails({ member, comparison }: { member: ReportMember; compariso
   return (
     <div className="result-details">
       {comparison ? <h3>{member.label}</h3> : null}
+      <EnergyBreakdown member={member} />
       {notes.length ? (
         <section className="result-notes">
           {comparison ? <h4>What to check</h4> : <h3>What to check</h3>}
@@ -238,8 +323,8 @@ export function Results({ report }: { report: CalculatorReport }) {
         <details className="result-disclosure">
           <summary>Conservative, expected and optimistic scenarios</summary>
           <p className="help">
-            Each scenario uses the displayed AC efficiency with the same loads and battery. Edit the
-            efficiencies in Advanced mode.
+            Each estimate uses an assumed AC efficiency with the same loads and battery. Actual
+            runtime can fall outside these estimates. Edit the efficiencies in Advanced mode.
           </p>
           <dl className="metric-list">
             {report.scenarios.map(({ label, hours }) => (

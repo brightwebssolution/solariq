@@ -35,6 +35,9 @@ export function calculateRuntime(
     runtimeHours = battery.availableDischargeWh / demand.totalW;
   }
 
+  const spent = (watts: number) => (runtimeHours === null ? null : watts * runtimeHours);
+  const deliverable = compatibility !== "exceeds_known_limit";
+  const deliveredWh = deliverable ? spent(demand.applianceAcW + demand.applianceDcW) : null;
   return {
     status,
     runtimeHours,
@@ -42,6 +45,19 @@ export function calculateRuntime(
     battery,
     demand,
     applianceDemand,
+    energy: {
+      deliveredWh,
+      acLossWh: deliverable ? spent(demand.acLossW) : null,
+      dcLossWh: deliverable ? spent(demand.dcLossW) : null,
+      inverterIdleWh: deliverable ? spent(demand.inverterIdleW) : null,
+      dcIdleWh: deliverable ? spent(demand.dcIdleW) : null,
+      retainedWh:
+        deliveredWh === null ? null : Math.min(battery.initialStoredWh, battery.reserveWh),
+      utilization:
+        deliveredWh !== null && battery.basis === "nominal"
+          ? deliveredWh / battery.declaredCapacityWh
+          : null,
+    },
     dailyApplianceWh: loads.reduce((total, load) => total + load.dailyWh, 0),
   };
 }

@@ -14,3 +14,6 @@ Help households, businesses, portable power station buyers and installers estima
 No electrical installation certification, live equipment control, paid subscriptions, AI scanner, live weather or installer marketplace at launch. Future scanner extracts label fields with confidence and user confirmation; deterministic engine calculates. No image retention by default.
 ## Acceptance
 Guest can complete every calculator, compare, export and share without login. Registered users can CRUD only their own records. Admin permissions enforced server-side. All estimates show assumptions and limitations; invalid input gives actionable errors. Mobile and keyboard workflows work. No misleading perpetual runtime claim. Public content is crawlable; private data is not exposed. Release gates in TESTING-STRATEGY.md.
+# Equipment planning extension
+
+Phase 4.1 adds free portable station selection, comparable energy estimates and a published catalog projection. Phase 5 adds private customer equipment requests and dashboard management. Phase 6 adds verified publishing. See [catalog requirements](EQUIPMENT-CATALOG.md).

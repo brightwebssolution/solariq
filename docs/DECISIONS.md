@@ -66,3 +66,15 @@ The shared theme follows the operating system preference via CSS. An unconfigure
 | Role boundary | Give users ordinary authenticated roles and column-level grants. Profile data carries no privileged role. Add an authoritative role source and administrator MFA with Phase 6. |
 | Account removal | Require current Auth identity, an email proof for that identity, and typed confirmation. Delete active provider identity and cascade owned records. Keep local saves. Owner-approved backup retention remains open. |
 | Abuse | Apply provider email and token controls and keep privileged credentials out of ordinary operations. Verify hosted IP handling and choose the production ingress rate policy before launch. |
+# Phase 4.1 catalog and reproducibility
+
+Publish model-specific manufacturer evidence through a bounded public snapshot. Preserve the original input and reference versions in guest transfers. Use an additive runtime result ledger and leave the existing engine request and assumptions versions in place. Administrative publishing and request handling have separate phase gates. See [catalog details](EQUIPMENT-CATALOG.md).
+
+## Phase 4.2 stabilization decisions · 12 December 2026
+
+| Decision | Rationale |
+| --- | --- |
+| Preserve engine and assumptions versions | During simulation, reuse instantaneous appliance and bus demand until the next appliance schedule boundary. Solar and report boundaries still split the energy integration. This preserves input validation, load summation order, interval output and historical numerical semantics. |
+| Advance the starter publication to version 2 | Add the Nigerian oraimo OPS-7101U after matching its manufacturer model specifications to its Nigeria model reference. Keep the original spec revisions and historical transfer versions. An overlay for the new starter must have a higher publication version. |
+| Require evidence for the specific regional model and the two applied ratings | Keep optional manufacturer attributes unknown and continue to use versioned assumptions. Record model suffix and sustained-output evidence gaps in [EQUIPMENT-CATALOG.md](EQUIPMENT-CATALOG.md). |
+| Keep Phase 5 gated | Use the existing Phase 4 SHA-256 checkpoint as review evidence. The owner approves any Git checkpoint and any future feature work separately. |

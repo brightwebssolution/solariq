@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ASSUMPTIONS_VERSION, ENGINE_VERSION } from "../../core/energy/defaults";
 import type { CalculatorMode } from "../../content/public-pages";
+import { equipmentReference } from "../equipment/catalog";
 import {
   createDraft,
   defaultFields,
@@ -42,7 +43,7 @@ const load = z.strictObject({
   extraWindows: z.array(window).max(11).optional(),
 });
 const choices: Partial<Record<Field, readonly string[]>> = {
-  batteryUnit: ["Wh", "V_Ah"],
+  batteryUnit: ["Wh", "kWh", "V_Ah"],
   batteryBasis: ["nominal", "declared-usable"],
   chemistry: ["portable", "lifepo4", "lithium-ion", "lead-acid", "agm", "custom"],
   inverterKind: ["portable", "standalone"],
@@ -68,14 +69,27 @@ const fields = Object.fromEntries(
     return [key, rule.optional()];
   }),
 );
-const envelope = z.strictObject({
-  version: z.literal(versions.version),
-  engineVersion: z.literal(versions.engineVersion),
-  assumptionsVersion: z.literal(versions.assumptionsVersion),
-  mode,
-  fields: z.strictObject(fields),
-  loads: z.array(load).max(loadLimit),
-});
+const envelope = z
+  .strictObject({
+    version: z.literal(versions.version),
+    engineVersion: z.literal(versions.engineVersion),
+    assumptionsVersion: z.literal(versions.assumptionsVersion),
+    mode,
+    fields: z.strictObject(fields),
+    loads: z.array(load).max(loadLimit),
+    equipment: z
+      .strictObject({
+        primary: equipmentReference.optional(),
+        secondary: equipmentReference.optional(),
+      })
+      .optional(),
+  })
+  .refine(
+    ({ mode, equipment }) =>
+      !equipment ||
+      mode === "compare" ||
+      ((mode === "runtime" || mode === "simulation") && !equipment.secondary),
+  );
 
 const batteryFields = [
   "batteryUnit",
@@ -135,6 +149,7 @@ function relevantFields(draft: Draft): Field[] {
       "panelWatts",
       "panels",
       "secondBatteryWh",
+      "secondInverterMaximum",
       "secondArrayWatts",
       "daylightStart",
       "daylightEnd",
@@ -176,7 +191,13 @@ function serialized(draft: Draft, includeNames: boolean) {
     const { name, ...publicFields } = item;
     return includeNames ? { ...publicFields, name } : publicFields;
   });
-  const value = { ...versions, mode: draft.mode, fields: changes, loads };
+  const value = {
+    ...versions,
+    mode: draft.mode,
+    fields: changes,
+    loads,
+    equipment: draft.equipment,
+  };
   if (!envelope.safeParse(value).success) throw new Error(invalidSchema);
   return JSON.stringify(value);
 }
@@ -211,6 +232,7 @@ export function decodeFile(text: string, allowNames = false): TransferResult {
     const value = parsed.data;
     const draft = createDraft(value.mode);
     draft.fields = { ...draft.fields, ...value.fields } as Fields;
+    if (value.equipment) draft.equipment = value.equipment;
     draft.loads = value.loads.map((item, index) => ({
       ...item,
       name: item.name ?? "Appliance " + (index + 1),

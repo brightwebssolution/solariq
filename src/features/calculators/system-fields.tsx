@@ -1,12 +1,15 @@
 "use client";
 
 import type { CalculatorMode } from "../../content/public-pages";
+import { useEffect, useState } from "react";
+import { energy } from "./report-content";
 import { profileLimit, type Field, type Fields } from "./draft";
 
 type Choice = readonly [value: string, label: string];
 type State = {
   mode: CalculatorMode;
   fields: Fields;
+  initialEnergy?: readonly [number | null, number | null];
   advanced: boolean;
   invalid: ReadonlySet<string>;
   change: (field: Field, value: string) => void;
@@ -99,6 +102,35 @@ const solarPresets: Record<string, readonly [string, string]> = {
   sunny: ["6", "80"],
 };
 
+function AvailableEnergy({
+  fields,
+  compare,
+  initialEnergy,
+}: Pick<State, "fields" | "initialEnergy"> & { compare: boolean }) {
+  const [preview, setPreview] = useState<typeof import("./orchestration").previewBattery>();
+  useEffect(() => {
+    if (initialEnergy) return;
+    let active = true;
+    void import("./orchestration")
+      .then(({ previewBattery }) => {
+        if (active) setPreview(() => previewBattery);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [initialEnergy]);
+  const primary = initialEnergy ? initialEnergy[0] : preview?.(fields);
+  const secondary = initialEnergy ? initialEnergy[1] : compare ? preview?.(fields, true) : null;
+  return (
+    <p className="help">
+      Available battery energy{compare ? " · System A" : ""}:{" "}
+      {primary == null ? "—" : energy(primary)}
+      {secondary == null ? null : " · System B: " + energy(secondary)}
+    </p>
+  );
+}
+
 function BatteryFields(state: State) {
   const sizing = state.mode === "sizing";
   const { fields, advanced } = state;
@@ -122,6 +154,7 @@ function BatteryFields(state: State) {
               label="Capacity unit"
               entries={[
                 ["Wh", "Watt-hours (Wh)"],
+                ["kWh", "Kilowatt-hours (kWh)"],
                 ["V_Ah", "Voltage and amp-hours"],
               ]}
             />
@@ -138,7 +171,8 @@ function BatteryFields(state: State) {
                 state={state}
                 spec={[
                   "batteryWh",
-                  state.mode === "compare" ? "System A capacity (Wh)" : "Battery capacity (Wh)",
+                  (state.mode === "compare" ? "System A capacity" : "Battery capacity") +
+                    (fields.batteryUnit === "kWh" ? " (kWh)" : " (Wh)"),
                   { min: 0 },
                 ]}
               />
@@ -201,6 +235,13 @@ function BatteryFields(state: State) {
         Use the declared usable setting when the manufacturer quotes usable capacity. The engine
         avoids applying the chemistry reserve twice.
       </p>
+      {!sizing ? (
+        <AvailableEnergy
+          fields={fields}
+          compare={state.mode === "compare"}
+          initialEnergy={state.initialEnergy}
+        />
+      ) : null}
     </fieldset>
   );
 }
@@ -430,6 +471,11 @@ function ConversionFields(state: State) {
             ],
             ["dcIdle", "DC overhead (W)", { min: 0 }],
             ["inverterMaximum", "Inverter continuous limit (W)", optionalPower],
+            ...(state.mode === "compare"
+              ? ([
+                  ["secondInverterMaximum", "System B continuous AC limit (W)", optionalPower],
+                ] as const)
+              : []),
             ["inverterSurge", "Inverter surge limit (W)", optionalPower],
             ...(state.mode === "runtime"
               ? ([
@@ -446,10 +492,30 @@ function ConversionFields(state: State) {
               : []),
           ]}
         />
+        <label className="form-field">
+          AC planning scenario
+          <select
+            value={
+              ["85", "90", "95"].includes(state.fields.acEfficiency)
+                ? state.fields.acEfficiency
+                : ""
+            }
+            onChange={(event) => {
+              if (event.target.value) state.change("acEfficiency", event.target.value);
+              else document.getElementById("field-acEfficiency")?.focus();
+            }}
+          >
+            <option value="">Custom efficiency</option>
+            <option value="95">Optimistic · 95%</option>
+            <option value="90">Typical · 90%</option>
+            <option value="85">Conservative · 85%</option>
+          </select>
+        </label>
       </div>
       <p className="help">
         Use overall efficiency only when the manufacturer’s figure already includes active inverter
-        overhead.
+        overhead. Planning scenarios illustrate possible conversion efficiencies. Actual efficiency
+        varies with equipment and load.
       </p>
     </fieldset>
   );

@@ -165,6 +165,14 @@ export const pages = {
         "Watts measure the rate of energy use. Watt-hours measure stored or delivered energy. A 60 W load operating for four hours uses 240 Wh before conversion losses.",
       ],
       [
+        "Battery capacity and inverter output",
+        "Kilowatts measure power and kilowatt-hours measure energy. A 1,000 W inverter can supply up to its rated power under specified conditions. Its battery may store more or less than 1,000 Wh. Manufacturer-rated capacity, current charge and the reserve determine what energy is available for discharge.",
+      ],
+      [
+        "Why delivered energy varies",
+        "AC and DC conversion use some energy. Inverter idle draw continues whenever the inverter is active and can account for more of the battery at low appliance loads. A battery reserve remains stored. Manufacturers may quote runtime at different loads, temperatures or discharge limits.",
+      ],
+      [
         "Follow the calculation",
         "Runtime uses available battery energy divided by battery-side demand. Solar generation depends on array power, peak sun hours and your generation factor. The day simulation integrates changing loads and solar power, respecting battery reserve and charging limits.",
       ],

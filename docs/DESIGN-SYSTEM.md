@@ -10,3 +10,6 @@ The homepage uses a static energy-flow illustration with an accessible descripti
 Simulation charts use static SVG and separate series by line pattern. The same measurements are available in a keyboard-scrollable interval table. Chart and PDF code load on request. Reports use the bundled OFL Noto Sans font for the supported Latin, Greek and Cyrillic text. The site itself uses system fonts.
 
 The SolarIQ wordmark combines a solar-panel and sun mark with an emerald IQ accent. The header, footer and favicon use the same SVG. The 1200 × 630 social card uses the corresponding design and a clearly labeled illustrative profile. Keep the editable artwork in `src/content/brand/solariq-social.svg` and export the matching PNG to `public/brand/solariq-social.png` when it changes.
+# Equipment and energy
+
+Use accessible disclosure controls, search and native selection for presets. Keep declared capacity, estimated delivery and retained energy distinctly labeled. Pair the runtime meter with readable text and the underlying ledger.

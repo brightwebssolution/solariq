@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { CalculatorMode } from "../../content/public-pages";
 import type { EnergyIssue } from "../../core/energy";
 import { createDraft, issueField, type Draft } from "./draft";
@@ -11,8 +11,13 @@ import { Results } from "./results";
 import { ShareActions } from "./share-actions";
 import { SystemFields } from "./system-fields";
 
+const loadEquipment = () => import("../equipment/equipment-picker");
+const EquipmentPicker = lazy(() =>
+  loadEquipment().then(({ EquipmentPicker }) => ({ default: EquipmentPicker })),
+);
+
 async function prepareCore() {
-  await Promise.all([import("./orchestration"), import("./transfers")]);
+  await Promise.all([import("./orchestration"), import("./transfers"), loadEquipment()]);
 }
 
 function Problems({
@@ -37,13 +42,23 @@ function Problems({
   );
 }
 
-export function Calculator({ mode, accountPath }: { mode: CalculatorMode; accountPath?: string }) {
-  const [draft, setDraft] = useState(() => createDraft(mode));
+export function Calculator({
+  mode,
+  accountPath,
+  initialEnergy,
+}: {
+  mode: CalculatorMode;
+  accountPath?: string;
+  initialEnergy?: readonly [number | null, number | null];
+}) {
+  const [initialDraft] = useState(() => createDraft(mode));
+  const [draft, setDraft] = useState(initialDraft);
   const [interactive, setInteractive] = useState(false);
   useEffect(() => {
     setInteractive(true);
   }, []);
   const [advanced, setAdvanced] = useState(false);
+  const [equipmentOpen, setEquipmentOpen] = useState(false);
   const [outcome, setOutcome] = useState<CalculatorOutcome | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -182,9 +197,29 @@ export function Calculator({ mode, accountPath }: { mode: CalculatorMode; accoun
               </div>
             </div>
             {invalid.length ? <Problems issues={invalid} focusRef={invalidFocus} /> : null}
+            {mode === "runtime" || mode === "simulation" || mode === "compare" ? (
+              <details
+                className="form-section"
+                onToggle={(event) => setEquipmentOpen(event.currentTarget.open)}
+              >
+                <summary>
+                  Choose a portable power station
+                  {draft.equipment?.primary ? " · preset selected" : ""}
+                </summary>
+                {equipmentOpen ? (
+                  <Suspense fallback={<p role="status">Loading equipment…</p>}>
+                    <EquipmentPicker draft={draft} side="primary" change={replaceDraft} />
+                    {mode === "compare" ? (
+                      <EquipmentPicker draft={draft} side="secondary" change={replaceDraft} />
+                    ) : null}
+                  </Suspense>
+                ) : null}
+              </details>
+            ) : null}
             <SystemFields
               mode={mode}
               fields={draft.fields}
+              initialEnergy={draft.fields === initialDraft.fields ? initialEnergy : undefined}
               advanced={advanced}
               invalid={invalidFields}
               change={(field, value) => {
@@ -211,11 +246,7 @@ export function Calculator({ mode, accountPath }: { mode: CalculatorMode; accoun
               <button type="submit" className="button primary" disabled={busy}>
                 {busy ? "Calculating…" : "Calculate"}
               </button>
-              <button
-                type="button"
-                className="button"
-                onClick={() => replaceDraft(createDraft(mode))}
-              >
+              <button type="button" className="button" onClick={() => replaceDraft(initialDraft)}>
                 Reset to defaults
               </button>
             </div>
