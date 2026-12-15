@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { downloadFile } from "./download";
 import type { Draft } from "./draft";
@@ -10,14 +11,18 @@ export function ShareActions({
   report,
   onImport,
   accountPath,
+  fromWorkspace,
 }: {
   draft: Draft;
   report: CalculatorReport | null;
   onImport: (draft: Draft) => Promise<string | null>;
   accountPath?: string;
+  fromWorkspace?: boolean;
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [saveName, setSaveName] = useState("");
+  const [saveKind, setSaveKind] = useState("calculation");
   const [shared, setShared] = useState<{ url: string; draft: Draft } | null>(null);
   const shareUrl = shared?.draft === draft ? shared.url : "";
   async function run(action: () => Promise<void>) {
@@ -39,6 +44,51 @@ export function ShareActions({
         Generate a current result to save or export. Links and JSON files omit appliance labels.
         PDFs include your appliance labels.
       </p>
+      {(accountPath || fromWorkspace) && (
+        <details className="form-section">
+          <summary>Save to your account</summary>
+          <div className="action-row">
+            <label>
+              Name{" "}
+              <input
+                maxLength={120}
+                value={saveName}
+                onChange={(event) => setSaveName(event.target.value)}
+              />
+            </label>
+            <label>
+              Save as{" "}
+              <select value={saveKind} onChange={(event) => setSaveKind(event.target.value)}>
+                <option value="calculation">Calculation</option>
+                <option value="plan">Energy plan</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              className="button"
+              disabled={complete}
+              onClick={() =>
+                void run(async () => {
+                  const name = saveName.trim();
+                  if (!name) {
+                    setMessage("Enter a name for this configuration.");
+                    return;
+                  }
+                  const { saveToAccount } = await import("../account/account-save-client");
+                  setMessage(
+                    await saveToAccount(draft, name, saveKind === "plan" ? "plan" : "calculation"),
+                  );
+                })
+              }
+            >
+              Save configuration
+            </button>
+          </div>
+          <Link href="/account" prefetch={false}>
+            Open your account
+          </Link>
+        </details>
+      )}
       <div className="action-row">
         {accountPath ? (
           <button
@@ -108,7 +158,7 @@ export function ShareActions({
         <button
           className="button"
           type="button"
-          disabled={complete}
+          disabled={busy || (!report && !fromWorkspace)}
           onClick={() =>
             void run(async () => {
               const { encodeShare, linkPrefix } = await import("./transfers");
@@ -136,7 +186,7 @@ export function ShareActions({
         <button
           className="button"
           type="button"
-          disabled={complete}
+          disabled={busy || (!report && !fromWorkspace)}
           onClick={() =>
             void run(async () => {
               const { exportConfiguration } = await import("./transfers");
@@ -170,7 +220,7 @@ export function ShareActions({
           Download PDF report
         </button>
       </div>
-      {shareUrl && report ? (
+      {shareUrl && (report || fromWorkspace) ? (
         <label className="form-field share-link">
           Share link
           <input value={shareUrl} readOnly onFocus={(event) => event.target.select()} />

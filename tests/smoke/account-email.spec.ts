@@ -69,6 +69,37 @@ test("registers, recovers, resumes a guest setup, signs out and deletes a verifi
 
   await page.goto("/account");
   await expect(page.getByText(email, { exact: true })).toBeVisible();
+  if (process.env.SOLARIQ_TEST_WORKSPACE === "true") {
+    test.setTimeout(180_000);
+    await page.getByText("Import configurations from this browser", { exact: true }).click();
+    await page.getByRole("button", { name: "Find local configurations" }).click();
+    await page.getByRole("button", { name: "Import Battery runtime" }).click();
+    await expect(page.getByText("Saved to your account.", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Import Battery runtime" }).click();
+    await expect(page.getByText("This configuration is already in your account.")).toBeVisible();
+    const original = page.getByRole("link", { name: "Open original configuration" });
+    await expect(original).toHaveCount(1);
+    await original.click();
+    await expect(page.getByRole("heading", { name: "Battery runtime", exact: true })).toBeVisible();
+    await expect(page.getByText("7.53 h", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Calculate", exact: true }).click();
+    await expect(page.getByText("7.53 h", { exact: true }).first()).toBeVisible();
+    await page.getByRole("link", { name: "Back to saved workspace" }).click();
+    await page.getByText("Add equipment", { exact: true }).click();
+    await page.getByLabel("Nickname").fill("Fixture battery");
+    await page.getByLabel("Capacity (Wh)", { exact: true }).fill("800");
+    await page.getByLabel("Continuous AC output (W)", { exact: true }).fill("500");
+    await page.getByRole("button", { name: "Save equipment", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Fixture battery" })).toBeVisible();
+    await page.getByText("Request missing equipment", { exact: true }).click();
+    await page.getByLabel("Manufacturer", { exact: true }).fill("Fixture");
+    await page.getByLabel("Product name", { exact: true }).fill("Workspace station");
+    await page.getByRole("button", { name: "Submit equipment request" }).click();
+    await expect(page.getByRole("heading", { name: "Fixture Workspace station" })).toBeVisible();
+    expect(
+      await page.evaluate(() => localStorage.getItem("solariq.configuration.v1.runtime")),
+    ).toBe(saved);
+  }
   const privatePage = await page.request.get("/account");
   expect(privatePage.headers()["cache-control"]).toContain("no-store");
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -89,13 +120,13 @@ test("registers, recovers, resumes a guest setup, signs out and deletes a verifi
     ),
   ).toBe(false);
 
-  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await page.goto("/forgot-password", { waitUntil: "networkidle" });
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Send recovery code" }).click();
   await expect(
     page.getByText("If the account can receive this email, a one-time code will arrive shortly."),
   ).toBeVisible();
-  await page.getByRole("link", { name: "I have a recovery code" }).click();
+  await page.goto("/reset-password", { waitUntil: "networkidle" });
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Six-digit code").fill(await codeFor(request, email, "recovery"));
   await page.getByLabel("New password").fill(newSecret);

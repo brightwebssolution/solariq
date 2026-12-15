@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type Theme = "system" | "light" | "dark";
 const key = "solariq.theme.v1";
+const themeEvent = "solariq-theme-change";
 
 function isTheme(value: unknown): value is Theme {
   return value === "system" || value === "light" || value === "dark";
@@ -12,6 +13,17 @@ function isTheme(value: unknown): value is Theme {
 function applyTheme(theme: Theme) {
   if (theme === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
+}
+
+export function saveDeviceTheme(theme: unknown) {
+  if (!isTheme(theme)) return;
+  applyTheme(theme);
+  try {
+    localStorage.setItem(key, theme);
+  } catch {
+    // The current tab still applies the choice.
+  }
+  window.dispatchEvent(new CustomEvent(themeEvent, { detail: theme }));
 }
 
 export function ThemeControl() {
@@ -28,6 +40,12 @@ export function ThemeControl() {
       // System preference remains available when storage is disabled.
     }
     setReady(true);
+    const onThemeChange = (event: Event) => {
+      const value: unknown = (event as CustomEvent).detail;
+      if (isTheme(value)) setTheme(value);
+    };
+    window.addEventListener(themeEvent, onThemeChange);
+    return () => window.removeEventListener(themeEvent, onThemeChange);
   }, []);
 
   return (
@@ -39,13 +57,7 @@ export function ThemeControl() {
         onChange={(event) => {
           const value = event.target.value;
           if (!isTheme(value)) return;
-          setTheme(value);
-          applyTheme(value);
-          try {
-            localStorage.setItem(key, value);
-          } catch {
-            /* The current tab still applies the choice. */
-          }
+          saveDeviceTheme(value);
         }}
       >
         <option value="system">System</option>

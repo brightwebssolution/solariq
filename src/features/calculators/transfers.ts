@@ -180,11 +180,11 @@ const invalidSchema = "This configuration is invalid or uses an unsupported vers
 function utf8(text: string) {
   return new TextEncoder().encode(text);
 }
-function serialized(draft: Draft, includeNames: boolean) {
+function serialized(draft: Draft, includeNames: boolean, includeDefaults = false) {
   const selected = includeNames ? (Object.keys(defaultFields) as Field[]) : relevantFields(draft);
   const changes = Object.fromEntries(
     selected
-      .filter((key) => draft.fields[key] !== defaultFields[key])
+      .filter((key) => includeDefaults || draft.fields[key] !== defaultFields[key])
       .map((key) => [key, draft.fields[key]]),
   );
   const loads = draft.loads.map((item) => {
@@ -198,8 +198,13 @@ function serialized(draft: Draft, includeNames: boolean) {
     loads,
     equipment: draft.equipment,
   };
-  if (!envelope.safeParse(value).success) throw new Error(invalidSchema);
-  return JSON.stringify(value);
+  const parsed = envelope.safeParse(value);
+  if (!parsed.success) throw new Error(invalidSchema);
+  return JSON.stringify(includeDefaults ? parsed.data : value);
+}
+
+export function serializeEditableDraft(draft: Draft) {
+  return serialized(draft, true, true);
 }
 
 export function decodeFile(text: string, allowNames = false): TransferResult {

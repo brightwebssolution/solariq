@@ -425,3 +425,19 @@ The current candidate tree and three-commit Git history passed redacted Gitleaks
 
 
 The isolated configured-auth retry passed both Chromium scenarios, including registration, recovery, sign-out, guest resume and deletion against disposable local Auth and SMTP capture. The initial overlapping run's sign-out timeout remains recorded above.
+
+## Phase 5 · Personal energy workspace
+
+The Phase 4 checkpoint `ea9c396` and the combined Phase 4.1 and 4.2 checkpoint `8c08dc0` were pushed to `origin/main` with owner approval. Phase 5 work is in the working tree. The existing equipment-provenance instruction in `AGENTS.md` remains a separate edit.
+
+Verified users can save calculator inputs as calculations or plans, filter and search their saves, rename or duplicate them, and confirm deletion. Reopening an editable save restores the saved inputs and waits for Calculate. Share links and exported JSON continue to use the public transfer contract. Older engine-only records expose their original inputs for download. Guest imports require an explicit selection and retain browser copies. Private equipment can carry pinned catalog ratings alongside overridden ratings. Requests are accepted from the catalog entry point and shown only to their signed-in owners. Account settings retain the existing recovery and deletion flows.
+
+### Phase 5 verification
+
+The production build, TypeScript, ESLint and 139 unit tests passed. The disposable PostgreSQL migration and workspace SQL assertions passed, along with all nine legacy PostgREST authorization checks. The redacted candidate secret scan passed after replacing a fixture UUID literal with a lookup of the disposable row.
+
+The isolated guest Chromium log recorded 15 passing tests and two configured-account skips. This includes offline reload, share and file import, PDF export, keyboard navigation, mobile-width layouts and axe checks. The configured Chromium run verified anonymous redirection, consent-based import, duplicate prevention, reopening and explicit recalculation, personal equipment creation, request submission and sign-out. The initial combined lifecycle test timed out on a password recovery notice. The serial retry passed both configured Chromium scenarios after waiting for the recovery routes to load before entering credentials. It covered recovery and account deletion against disposable local services. Hosted provider behavior, physical devices and the deferred wider browser matrix remain outside these local results.
+
+The configured production HTML referenced 197,977 gzip bytes on each calculator, 181,574 on home, 183,926 on the editorial sample and 183,783 on share. All sampled entries fit the current budgets. These figures measure generated HTML script references and do not constitute a new restoration or Lighthouse benchmark.
+
+Phase 5 remains uncommitted for approval. The separate AGENTS.md change remains intact. No deployment or hosted migration was performed.

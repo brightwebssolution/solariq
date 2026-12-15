@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
         "/forgot-password",
         "/reset-password",
         "/account/:path*",
+        "/equipment-request",
         "/auth/:path*",
       ].map((source) => ({
         source,

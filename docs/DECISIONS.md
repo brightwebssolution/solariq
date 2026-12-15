@@ -78,3 +78,9 @@ Publish model-specific manufacturer evidence through a bounded public snapshot. 
 | Advance the starter publication to version 2 | Add the Nigerian oraimo OPS-7101U after matching its manufacturer model specifications to its Nigeria model reference. Keep the original spec revisions and historical transfer versions. An overlay for the new starter must have a higher publication version. |
 | Require evidence for the specific regional model and the two applied ratings | Keep optional manufacturer attributes unknown and continue to use versioned assumptions. Record model suffix and sustained-output evidence gaps in [EQUIPMENT-CATALOG.md](EQUIPMENT-CATALOG.md). |
 | Keep Phase 5 gated | Use the existing Phase 4 SHA-256 checkpoint as review evidence. The owner approves any Git checkpoint and any future feature work separately. |
+
+## Phase 5 authorization · 12 December 2026
+
+The owner approved Phase 5 and accepted the measured Phase 4.2 performance for continued development. Existing JavaScript budgets remain in force. Further restoration optimization, physical-device testing and remaining browser verification move to Phase 7. Outstanding Lighthouse and field targets remain open.
+
+Saved workspace choices keep the engine input snapshot and a complete editable envelope together. The existing public share and local save formats remain separately compatible. The account workspace reuses the calculator and waits for an explicit Calculate action after reopening. Guest equipment requests share a durable database limit because the current deployment contract provides no verified client address. Email address changes still require a supported hosted verification flow.

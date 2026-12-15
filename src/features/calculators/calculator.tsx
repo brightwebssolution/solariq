@@ -46,12 +46,14 @@ export function Calculator({
   mode,
   accountPath,
   initialEnergy,
+  savedDraft,
 }: {
   mode: CalculatorMode;
   accountPath?: string;
   initialEnergy?: readonly [number | null, number | null];
+  savedDraft?: Draft;
 }) {
-  const [initialDraft] = useState(() => createDraft(mode));
+  const [initialDraft] = useState(() => savedDraft ?? createDraft(mode));
   const [draft, setDraft] = useState(initialDraft);
   const [interactive, setInteractive] = useState(false);
   useEffect(() => {
@@ -290,8 +292,9 @@ export function Calculator({
           report={report}
           onImport={importDraft}
           accountPath={accountPath}
+          fromWorkspace={Boolean(savedDraft)}
         />
-        <OfflineControl prepareCode={prepareCore} />
+        {!savedDraft && <OfflineControl prepareCode={prepareCore} />}
       </fieldset>
     </div>
   );

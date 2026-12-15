@@ -14,3 +14,11 @@ Account deletion cascades from `auth.users` into the five owned tables. Reports 
 ## Phase 4.1 publication projection
 
 `20261209000100_equipment_publication.sql` adds `equipment_publications`, a bounded versioned projection of public catalog data. The table exposes only version and payload to anonymous and authenticated reads under RLS. API roles have no write grants. There are no draft, requester, internal verification or role fields in the projection. The read route fetches the latest publication with the configured publishable key. Phase 6 must implement and verify the authorized publishing transaction and its private tables. [Catalog lifecycle and precedence](EQUIPMENT-CATALOG.md)
+
+## Phase 5 workspace
+
+Apply `20261212000100_personal_workspace.sql` after the publication migration. Saved calculations and energy plans reuse owner-scoped `solar_systems`. A save keeps the Phase 4 engine snapshot and an optional editable transfer envelope with every input field, appliance names and pinned catalog provenance. Existing engine-only rows retain their previous format. The calculator kind is derived from the validated request shape. A per-owner and per-kind fingerprint prevents duplicate saves and imports. Explicit copies have a null fingerprint.
+
+Private `personal_equipment` rows keep effective Wh and W values, optional original catalog provenance, a nickname and ownership status. Owner-scoped RLS protects reads and writes. Account deletion cascades to personal equipment and the account's equipment requests. Request history is owner-readable. Guest rows have no account identifier and are never returned to clients.
+
+Requests write through a narrowly scoped RPC with bounded fields, normalized duplicate matching and serialized hourly limits of five per account and twenty across guest submissions. Anonymous traffic shares a cap because this deployment does not establish a trusted client address. The RPC never fetches submitted URLs. Publication remains a separate database projection. Profile settings extend the existing owner-scoped profile with a display name.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Draft } from "../calculators/draft";
 import { mergeCatalog } from "./catalog";
@@ -126,6 +127,11 @@ export function EquipmentPicker({
       {matching.length === 0 ? (
         <p className="help">No verified model matches. Enter your equipment manually.</p>
       ) : null}
+      {side === "primary" && (
+        <Link href="/equipment-request" prefetch={false}>
+          Request missing equipment
+        </Link>
+      )}
       {reference ? (
         <p className="help">
           {equipmentModified(draft, side) ? "Modified specification. " : ""}
