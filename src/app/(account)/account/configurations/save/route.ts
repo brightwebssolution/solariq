@@ -14,6 +14,7 @@ export async function POST(request: Request) {
     return reply("Account saving is unavailable.", 403);
   const session = await workspaceSession(true);
   if (!session) return reply("Sign in to save to your account.", 401);
+  if (!session.workspaceAllowed) return reply("Personal workspace access is unavailable.", 403);
   const url = new URL(request.url);
   const name = (url.searchParams.get("name") ?? "").trim();
   const kind = url.searchParams.get("kind") ?? "calculation";

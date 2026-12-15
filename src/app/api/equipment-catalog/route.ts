@@ -24,7 +24,7 @@ export async function GET() {
     const parsed = parseCatalog(Array.isArray(data) ? data[0]?.payload : null);
     if (!parsed) return unavailable();
     return Response.json(parsed, {
-      headers: { "Cache-Control": "public, max-age=60, s-maxage=300" },
+      headers: { "Cache-Control": "no-cache, must-revalidate" },
     });
   } catch {
     return unavailable();

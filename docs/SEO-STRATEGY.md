@@ -30,3 +30,7 @@ Measure cold route JavaScript using the unique first-party script requests in a 
 # Equipment discoverability
 
 Phase 4.1 extends server-rendered methodology. Equipment directory, manufacturer and model routes are reserved until verified source material supports distinct useful pages. Exclude drafts and requests. See [content criteria](EQUIPMENT-CATALOG.md).
+
+## Equipment editorial pages
+
+A published model can have a stable `/solar-generators/{slug}` page with verified ratings, manufacturer evidence and original guidance. Canonical and sitemap eligibility follow both site indexing and per-model opt-in. The migration removes archived editorial pages from the public projection. Page guidance and description have minimum lengths and indexed titles must be unique.

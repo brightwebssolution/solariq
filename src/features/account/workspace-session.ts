@@ -8,5 +8,7 @@ export const workspaceSession = cache(async (writable = false) => {
   if (!config) return null;
   const client = await accountClient(config, writable);
   const user = await verifiedAccount(client);
-  return user ? { client, user } : null;
+  if (!user) return null;
+  const { data, error } = await client.rpc("workspace_access_allowed");
+  return { client, user, workspaceAllowed: data === true || error?.code === "PGRST202" };
 });

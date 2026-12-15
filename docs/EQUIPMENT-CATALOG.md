@@ -50,3 +50,7 @@ Future category contracts cover standalone lithium and lead-acid/AGM batteries, 
 Share, JSON, local saves and PDF preserve the original ratings, stable IDs and version metadata alongside actual inputs or reported assumption values. Import treats historical ratings as attached metadata and validates the actual input independently. The catalog is never reapplied automatically. The guest envelope accepts older version 1 files with no equipment reference. Phase 5 cloud CRUD must preserve the same optional provenance with an approved snapshot extension.
 
 Reserve /solar-generators, /solar-generators/{manufacturer} and /solar-generators/{manufacturer}/{model} for source-backed editorial pages. Publish a model page only with verified specifications, useful examples, equipment limitations, independent comparison and unique metadata. Drafts, requests, thin pages and incomplete records are excluded from indexing and sitemaps. Search discoverability relies on substantial server-rendered methodology and editorial content.
+
+## Managed publication
+
+An operator can record discovery, edit a draft, request review, verify and publish. Updating a published model creates a new draft revision while the prior public revision remains available. Archiving writes a tombstone and removes its editorial page. New catalog reads must revalidate. A device that already downloaded the archive retains the tombstone offline. A device that has never downloaded a publication has only its bundled fallback data. Existing saved calculations retain their pinned inputs.

@@ -31,3 +31,7 @@ The Windows native verification used real PostgreSQL 16.16 and PostgREST 16.7. A
 # Equipment verification
 
 Run the catalog tests and Chromium equipment smoke test with the production build. The latter checks offline picker loading, editing rated inputs and restoring manually saved configurations. Apply both migrations to a disposable database before running `tests/database/equipment-publication.sql`. Recheck the gzip budgets and report browser conditions with the measurements.
+
+## Phase 6 tests
+
+Apply all migrations to the disposable database and run `tests/database/administration.sql` with the native fixture identities. The checks distinguish anonymous, ordinary AAL2, administrator AAL1 and administrator AAL2 access, then exercise draft privacy, a denied publication, archive projection, audit privileges and revision retention. These database checks simulate signed-session claims at the PostgreSQL boundary. Browser smoke checks anonymous route protection separately.

@@ -18,6 +18,7 @@ export default async function PersonalEquipmentPage({
 }) {
   const session = await workspaceSession();
   if (!session) redirect("/login");
+  if (!session.workspaceAllowed) notFound();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const { mode } = await searchParams;

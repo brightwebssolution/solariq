@@ -24,3 +24,7 @@ Private response caching stays disabled. The calculator worker accepts only its 
 # Catalog boundary
 
 Public catalog updates are bounded, versioned and schema-validated. Only the publication projection is exposed. Manufacturer links are HTTPS and remain outbound links. Private request content stays out of the projection and must not be fetched by a privileged server without explicit SSRF controls. Publishing, MFA and audit are Phase 6 gates.
+
+## Phase 6 controls
+
+A private membership table and signed `aal2` claim protect administrative RPCs. The application also verifies the user on route entry. The database operator manages role assignment and removal. Administrative writes use same-origin checks. Request URLs remain inert text in the review queue. Audit records contain actor, action, target and time, and have no client write path. Account support exposes identifiers and status, with private workspace records excluded.

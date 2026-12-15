@@ -22,3 +22,9 @@ Apply `20261212000100_personal_workspace.sql` after the publication migration. S
 Private `personal_equipment` rows keep effective Wh and W values, optional original catalog provenance, a nickname and ownership status. Owner-scoped RLS protects reads and writes. Account deletion cascades to personal equipment and the account's equipment requests. Request history is owner-readable. Guest rows have no account identifier and are never returned to clients.
 
 Requests write through a narrowly scoped RPC with bounded fields, normalized duplicate matching and serialized hourly limits of five per account and twenty across guest submissions. Anonymous traffic shares a cap because this deployment does not establish a trusted client address. The RPC never fetches submitted URLs. Publication remains a separate database projection. Profile settings extend the existing owner-scoped profile with a display name.
+
+## Phase 6 catalog administration
+
+Apply `20261215000100_catalog_administration.sql` after the personal workspace migration. Administrator membership, taxonomy, model state, specification revisions, request review, settings and audit events live in `solariq_internal` with RLS and no client grants. The public catalog and editorial projection expose only current published data. Administrator RPCs check membership and the signed `aal2` claim for each read or write.
+
+Workspace restrictions are stored privately and enforced by restrictive RLS on user workspace tables even with a previously issued session. Account recovery and deletion remain available. Draft image rights and bytes are private revision data. Only the published PNG projection is publicly readable, and serving it rechecks and normalizes the raster.

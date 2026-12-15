@@ -84,3 +84,7 @@ Publish model-specific manufacturer evidence through a bounded public snapshot. 
 The owner approved Phase 5 and accepted the measured Phase 4.2 performance for continued development. Existing JavaScript budgets remain in force. Further restoration optimization, physical-device testing and remaining browser verification move to Phase 7. Outstanding Lighthouse and field targets remain open.
 
 Saved workspace choices keep the engine input snapshot and a complete editable envelope together. The existing public share and local save formats remain separately compatible. The account workspace reuses the calculator and waits for an explicit Calculate action after reopening. Guest equipment requests share a durable database limit because the current deployment contract provides no verified client address. Email address changes still require a supported hosted verification flow.
+
+## Phase 6 operational decisions
+
+Role changes are database operator actions with audit events. The initial catalog supports Nigerian portable stations and solar generators within the existing calculator contract. The settings module controls intake of new customer requests. Catalog changes never modify engineering assumptions.

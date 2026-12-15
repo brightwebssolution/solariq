@@ -1,6 +1,6 @@
 # SolarIQ development handover
 
-**12 December 2026 · Phase 3 published to GitHub. Phase 4 checkpointed locally. Phase 4 and 4.1 accepted for stabilization review. Phase 5 awaits authorization.** The Phase 0 proposals approved by the owner are recorded in [DECISIONS.md](DECISIONS.md). [TASKS.md](TASKS.md) remains the source of phase gates.
+**15 December 2026 · Phase 5 published to GitHub. Phase 6 is at the owner approval checkpoint.** [TASKS.md](TASKS.md) records phase gates. [DECISIONS.md](DECISIONS.md) records approved project decisions.
 
 ## Implemented foundation
 
@@ -428,7 +428,7 @@ The isolated configured-auth retry passed both Chromium scenarios, including reg
 
 ## Phase 5 · Personal energy workspace
 
-The Phase 4 checkpoint `ea9c396` and the combined Phase 4.1 and 4.2 checkpoint `8c08dc0` were pushed to `origin/main` with owner approval. Phase 5 work is in the working tree. The existing equipment-provenance instruction in `AGENTS.md` remains a separate edit.
+The Phase 4 checkpoint `ea9c396` and the combined Phase 4.1 and 4.2 checkpoint `8c08dc0` were pushed to `origin/main` with owner approval. The existing equipment-provenance instruction in `AGENTS.md` remains a separate edit.
 
 Verified users can save calculator inputs as calculations or plans, filter and search their saves, rename or duplicate them, and confirm deletion. Reopening an editable save restores the saved inputs and waits for Calculate. Share links and exported JSON continue to use the public transfer contract. Older engine-only records expose their original inputs for download. Guest imports require an explicit selection and retain browser copies. Private equipment can carry pinned catalog ratings alongside overridden ratings. Requests are accepted from the catalog entry point and shown only to their signed-in owners. Account settings retain the existing recovery and deletion flows.
 
@@ -440,4 +440,19 @@ The isolated guest Chromium log recorded 15 passing tests and two configured-acc
 
 The configured production HTML referenced 197,977 gzip bytes on each calculator, 181,574 on home, 183,926 on the editorial sample and 183,783 on share. All sampled entries fit the current budgets. These figures measure generated HTML script references and do not constitute a new restoration or Lighthouse benchmark.
 
-Phase 5 remains uncommitted for approval. The separate AGENTS.md change remains intact. No deployment or hosted migration was performed.
+The owner approved Phase 5 and checkpoint `1c89843` was pushed to `origin/main`. The separate AGENTS.md change remains intact. No deployment or hosted migration was performed.
+
+## Phase 6 administration
+
+Phase 6 started from the verified Phase 5 checkpoint `1c89843`, which matched `origin/main`. The separate AGENTS.md edit was preserved. Administration now includes protected overview and support modules, taxonomy, model workflow, publication history, request review, editorial content, audit and intake settings. AAL2 administrators can restrict and restore workspace access and attach authorized PNG images to drafts. Hosted MFA remains open. Phase 6 changes are uncommitted.
+
+### Phase 6 verification
+
+- The production build, standalone TypeScript, ESLint, formatting for changed source files and all 141 unit tests passed. The registry dependency audit found no known vulnerabilities. The redacted candidate secret scan found no leaks.
+- The disposable PostgreSQL migration and administration suite passed, alongside workspace isolation, account deletion cascades and nine legacy PostgREST authorization cases. The tests exercised anonymous and ordinary users, both administrator assurance levels, draft privacy, immutable publication history, request privacy, restriction enforcement, and archive removal of public catalog entries, editorial pages and media.
+- All three configured Chromium scenarios passed against disposable local Auth, PostgREST and SMTP capture. The administrator scenario enrolled and verified a real TOTP factor and checked that the dashboard was withheld before verification. Configured account tests also exercised registration, recovery, guest import, private workspace and deletion.
+- Guest Chromium reported 17 passing cases and three expected configured-auth skips. The passing cases covered anonymous administration rejection, offline calculation, saved configuration restoration, sharing and export, keyboard navigation, mobile-width layouts and light/dark accessibility smoke checks. Attempts using occupied ports or the default package manager and browser paths encountered local runner errors. The isolated run used the installed Chromium fixture and a dedicated port.
+- The sampled production HTML referenced 197,959 gzip bytes per calculator against a 200,000-byte budget, 181,556 on home, 183,765 on share and 183,908 on an editorial page against the 190,000-byte budgets. The sampled scripts contained no administrator verification copy. This check did not rerun the deferred restoration or Lighthouse benchmarks.
+- [Administrator setup](ADMINISTRATOR-SETUP.md) documents local and hosted bootstrap. Hosted administrator MFA, Google OAuth, SMTP, catalog publication and production verification remain open. Wider browser coverage, physical-device testing and Lighthouse remain Phase 7 work.
+
+Product media currently supports bounded PNG uploads. The dashboard exposes archive from the published state. Archiving an active revision while its successor is in draft or review is supported by the database operation and lacks a dashboard control. The responsive and accessibility smoke results above cover the public shell and calculators. The authenticated dashboard browser check covered access and MFA on desktop.

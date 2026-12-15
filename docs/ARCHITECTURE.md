@@ -46,3 +46,7 @@ Account deletion uses verified current identity, an email code, exact typed conf
 # Phase 4.1 catalog boundary
 
 The equipment feature separates strict public schemas, starter specifications, version merging and preset application. The public read endpoint has no account session. The existing calculator adapter remains the only bridge to the engine, and PDF/JSON/share use its report and input snapshot. See [catalog and publishing design](EQUIPMENT-CATALOG.md).
+
+## Phase 6 administration
+
+The `/admin` route verifies the user and uses narrowly scoped PostgreSQL RPCs for administrator data. Equipment publishing writes a public catalog projection and optional editorial page in the same transaction as the immutable revision. Neither administrator components nor RPC clients are imported by public calculators.

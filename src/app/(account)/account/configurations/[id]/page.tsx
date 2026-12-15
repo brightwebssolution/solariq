@@ -11,6 +11,7 @@ export const metadata = { title: "Saved configuration" };
 export default async function ConfigurationPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await workspaceSession();
   if (!session) redirect("/login");
+  if (!session.workspaceAllowed) notFound();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const { data, error } = await session.client

@@ -95,6 +95,7 @@ export async function mutateWorkspace(_state: string, form: FormData) {
     return "Account changes are unavailable.";
   const session = await workspaceSession(true);
   if (!session) return "Sign in to make this change.";
+  if (!session.workspaceAllowed) return "Personal workspace access is unavailable.";
   const { client, user } = session;
   const operation = form.get("operation");
   const id = idSchema.safeParse(form.get("id"));

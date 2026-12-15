@@ -34,7 +34,13 @@ export default async function AccountPage({
         </Link>
       </section>
       <Suspense fallback={<p role="status">Loading your personal workspace…</p>}>
-        <Dashboard session={session} search={await searchParams} />
+        {session.workspaceAllowed ? (
+          <Dashboard session={session} search={await searchParams} />
+        ) : (
+          <p role="status">
+            Personal workspace access is unavailable. Account security controls are still available.
+          </p>
+        )}
       </Suspense>
       <section className="workspace-panel" aria-labelledby="account-security">
         <h2 id="account-security">Account security</h2>

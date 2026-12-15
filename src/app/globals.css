@@ -942,3 +942,11 @@ fieldset.calculator-tools {
 .interval-pages {
   margin-top: 6px;
 }
+
+.equipment-product-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 30rem;
+  object-fit: contain;
+}
