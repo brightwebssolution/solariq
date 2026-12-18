@@ -5,8 +5,8 @@ import { sameOrigin } from "../../../../../features/authentication/policy";
 import { workspaceSession } from "../../../../../features/account/workspace-session";
 import { prepareWorkspaceSnapshot } from "../../../../../features/account/workspace-snapshot";
 
-const reply = (message: string, status: number) =>
-  Response.json({ message }, { status, headers: { "Cache-Control": "private, no-store" } });
+const reply = (message: string, status: number, id?: string) =>
+  Response.json({ message, id }, { status, headers: { "Cache-Control": "private, no-store" } });
 
 export async function POST(request: Request) {
   const config = readAuthConfig();
@@ -44,14 +44,25 @@ export async function POST(request: Request) {
       new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)),
     );
     if (!snapshot) return reply("Configuration could not be validated.", 400);
-    const { error } = await session.client
+    const { data, error } = await session.client
       .from("solar_systems")
-      .insert({ name, kind, ...snapshot });
-    if (error?.code === "23505")
-      return reply("This configuration is already in your account.", 200);
-    if (error) return reply("Save failed. Please try again.", 503);
+      .insert({ name, kind, ...snapshot })
+      .select("id")
+      .single();
+    if (error?.code === "23505") {
+      const existing = await session.client
+        .from("solar_systems")
+        .select("id")
+        .eq("user_id", session.user.id)
+        .eq("kind", kind)
+        .eq("fingerprint", snapshot.fingerprint)
+        .maybeSingle();
+      if (existing.data)
+        return reply("This configuration is already in your account.", 200, existing.data.id);
+    }
+    if (error || !data) return reply("Save failed. Please try again.", 503);
     revalidatePath("/account");
-    return reply("Saved to your account.", 201);
+    return reply("Saved to your account.", 201, data.id);
   } catch {
     return reply("The configuration could not be saved.", 400);
   }

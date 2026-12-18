@@ -29,6 +29,103 @@ export function eventTime(event: EnergyEvent, start: number) {
   );
 }
 
+export function metricNotes(member: ReportMember): Record<string, string> {
+  const c = member.calculation;
+  const percent = (fraction: number) => quantity(fraction * 100, "%");
+  if (c.mode === "runtime") {
+    const { battery, demand, runtimeHours, energy: used } = c.result;
+    return {
+      "Estimated runtime":
+        runtimeHours === null
+          ? "Requires a battery draw and a supported power path for the load."
+          : energy(battery.availableDischargeWh) +
+            " available ÷ " +
+            quantity(demand.totalW, "W") +
+            " battery draw.",
+      "Available battery energy":
+        energy(battery.effectiveCapacityWh) +
+        " effective capacity × " +
+        percent(battery.initialSoc) +
+        " starting charge − " +
+        energy(battery.reserveWh) +
+        " reserve, with a minimum of 0 Wh.",
+      "Declared battery capacity":
+        "Uses Wh directly. For an amp-hour rating, volts × amp-hours gives Wh. The capacity factor adjusts this rating before reserve and charge are applied.",
+      "Estimated energy delivered to appliances":
+        used.deliveredWh === null
+          ? "Requires a runtime estimate and sufficient equipment output."
+          : "Power supplied to the appliances × runtime before rounding.",
+      "Total appliance load": "AC watts plus DC watts demanded by appliances running at this time.",
+      "Battery-side demand":
+        "Supplied appliance watts + conversion losses + inverter and DC overheads.",
+      "AC conversion loss":
+        "Supplied AC watts ÷ " +
+        percent(c.assumptions.acEfficiency) +
+        " assumed AC efficiency, minus supplied AC watts.",
+      "DC conversion loss":
+        "DC appliance watts ÷ " +
+        percent(c.assumptions.dcEfficiency) +
+        " assumed DC efficiency, minus DC appliance watts.",
+      "Inverter overhead":
+        "Separate power for running the inverter when applicable. Overall AC efficiency can already include this draw.",
+    };
+  }
+  if (c.mode === "solar")
+    return {
+      "Modeled daily bus potential":
+        "Rated array watts × peak sun hours × system derating. Divide Wh by 1,000 for kWh.",
+      "Power at DC bus":
+        "Applies the relevant conversion and controller limits to the input power.",
+      "Daily energy at DC bus":
+        "Energy after applicable conversion and clipping. Divide Wh by 1,000 for kWh.",
+      "Controller clipping": "Energy above the controller limit over the modeled solar period.",
+    };
+  if (c.mode === "sizing")
+    return {
+      "Required nominal battery":
+        "Backup watts × target hours, with headroom, divided by the usable fraction and capacity factor. Divide Wh by 1,000 for kWh.",
+      "Required usable battery":
+        "Backup watts × target hours, with headroom, adjusted for reserve and the capacity factor. Divide Wh by 1,000 for kWh.",
+      "Estimated solar array":
+        "Daily battery-side energy, adjusted for charging losses and headroom, divided by peak sun hours × solar derating.",
+      "Daily appliance energy": "Adds appliance watts × scheduled hours for each appliance.",
+      "Daily battery-side energy":
+        "Adds AC and DC conversion losses and equipment overheads to appliance energy.",
+      "Inverter continuous requirement":
+        "Peak combined running AC power across the schedule, plus inverter headroom.",
+      "Simultaneous startup envelope":
+        "Combined known AC power needed if overlapping appliances start together.",
+    };
+  return {
+    "End-of-day battery charge":
+      "Final stored Wh ÷ effective capacity Wh, expressed as a percentage.",
+    "Final stored battery energy":
+      "Starting stored energy + energy stored from charging − battery discharge.",
+    "Battery-only runtime":
+      "Available battery Wh ÷ battery-side W at the selected time with solar excluded.",
+    "Declared battery capacity":
+      "Uses Wh directly. For an amp-hour rating, volts × amp-hours gives Wh.",
+    "Available energy at start":
+      "Starting stored Wh minus the retained reserve, with a minimum of 0 Wh.",
+    "Solar at DC bus":
+      "Adds energy that reaches the DC bus in each modeled interval. Divide Wh by 1,000 for kWh.",
+    "Energy delivered to appliances":
+      "Adds AC and DC energy actually supplied across the modeled intervals.",
+    "Battery charge stored": "Energy sent to the battery after applying charging efficiency.",
+    "Battery discharge": "Adds energy drawn from the battery across the modeled intervals.",
+    "AC conversion loss":
+      "Adds the difference between AC input and output power × interval duration.",
+    "DC conversion loss":
+      "Adds the difference between DC input and output power × interval duration.",
+    "Inverter overhead":
+      "Adds inverter idle watts × time whenever the model applies a separate idle draw.",
+    "DC overhead": "Adds DC overhead watts × time while the corresponding DC loads operate.",
+    "Battery charging loss": "Energy sent to the battery minus the energy stored.",
+    "Curtailed solar": "Adds controller clipping and solar the system could neither use nor store.",
+    "Unmet appliance demand": "Requested appliance energy minus the energy supplied.",
+  };
+}
+
 export function resultsMetrics(member: ReportMember): Metric[] {
   const calculation = member.calculation;
   switch (calculation.mode) {
@@ -43,6 +140,7 @@ export function resultsMetrics(member: ReportMember): Metric[] {
               ? "AC load disconnected"
               : quantity(r.runtimeHours, "h"),
         ],
+        ["Declared battery capacity", energy(r.battery.declaredCapacityWh)],
         ["Available battery energy", energy(r.battery.availableDischargeWh)],
         ["Estimated energy delivered to appliances", energy(r.energy.deliveredWh)],
         ["Total appliance load", quantity(r.applianceDemand.acW + r.applianceDemand.dcW, "W")],

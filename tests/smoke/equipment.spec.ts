@@ -1,6 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("keeps the results panel sticky in the desktop layout", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/battery-runtime-calculator");
+  await page.getByRole("button", { name: "Calculate", exact: true }).click();
+  const results = page.getByRole("region", { name: "Results", exact: true });
+  await expect(results).toHaveCSS("position", "sticky");
+  await expect(results.getByText(/battery draw\./)).toBeVisible();
+});
+
 test.use({ hasTouch: true });
 
 test("opens a verified preset offline and keeps edited inputs through a local restore", async ({
@@ -54,9 +63,14 @@ test("shows rated and estimated energy in a compact, accessible breakdown", asyn
   await page
     .getByRole("searchbox", { name: "Search manufacturer, series or model" })
     .fill("OPS-7101U");
+  await expect(page.getByLabel("Equipment model").locator("option").last()).toHaveText(
+    /896 Wh rated .* W continuous AC/,
+  );
   await page.getByLabel("Equipment model").selectOption("oraimo-powerstation-1000-ng");
   await expect(page.getByRole("spinbutton", { name: "Battery capacity (Wh)" })).toHaveValue("896");
   await page.getByRole("button", { name: "Calculate", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Results", exact: true })).toBeFocused();
+  await expect(page.getByText(/effective capacity × .* starting charge/)).toBeVisible();
   const breakdown = page.getByText("Where does the remaining energy go?", { exact: true });
   await breakdown.click();
   const ledger = page.locator("details").filter({ has: breakdown });

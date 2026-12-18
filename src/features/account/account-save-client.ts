@@ -9,13 +9,18 @@ export async function saveToAccount(draft: Draft, name: string, kind: "calculati
     headers: { "Content-Type": "application/json" },
     body: serializeEditableDraft(draft),
   });
-  const { message } = await response.json();
-  if (!response.ok) throw new Error(message);
-  return message as string;
+  const { message, id } = (await response.json().catch(() => ({}))) as {
+    message?: string;
+    id?: string;
+  };
+  if (!response.ok || !message) throw new Error(message ?? "Save failed. Please try again.");
+  return { message, id };
 }
 
 export async function importLocalConfiguration(mode: CalculatorMode, title: string) {
   const { restoreDraft } = await import("../calculators/transfers");
   const saved = restoreDraft(localStorage, mode);
-  return saved.ok ? saveToAccount(saved.draft, title, "calculation") : saved.message;
+  return saved.ok
+    ? (await saveToAccount(saved.draft, title, "calculation")).message
+    : saved.message;
 }

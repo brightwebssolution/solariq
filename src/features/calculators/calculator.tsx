@@ -66,6 +66,7 @@ export function Calculator({
   const [notice, setNotice] = useState("");
   const sequence = useRef(0);
   const invalidFocus = useRef<HTMLDivElement>(null);
+  const resultsFocus = useRef<HTMLHeadingElement>(null);
   const report = outcome?.ok ? outcome : null;
   const invalid = outcome && !outcome.ok ? outcome.issues : [];
   const invalidFields = new Set(invalid.flatMap(({ path }) => issueField(path) ?? []));
@@ -94,6 +95,20 @@ export function Calculator({
       if (!next.ok) {
         setAdvanced(true);
         requestAnimationFrame(() => invalidFocus.current?.focus());
+      } else {
+        requestAnimationFrame(() => {
+          const heading = resultsFocus.current;
+          if (!heading || ticket !== sequence.current) return;
+          const bounds = heading.getBoundingClientRect();
+          if (
+            matchMedia("(min-width: 880px)").matches &&
+            bounds.top >= 0 &&
+            bounds.bottom <= window.innerHeight
+          )
+            return;
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView({ block: "start" });
+        });
       }
     } catch {
       if (ticket === sequence.current)
@@ -267,16 +282,26 @@ export function Calculator({
           className="calculator-results"
           aria-labelledby="calculation-results"
           aria-busy={busy}
+          tabIndex={0}
         >
           <div className="results-heading">
-            <h2 id="calculation-results">Results</h2>
+            <h2 id="calculation-results" ref={resultsFocus} tabIndex={-1}>
+              Results
+            </h2>
             <p className="help">Planning estimates</p>
           </div>
           <p className="sr-only" role="status">
             {report ? "Calculation results ready." : busy ? "Calculating." : ""}
           </p>
           {report ? (
-            <Results report={report} />
+            <>
+              {(accountPath || savedDraft) && (
+                <a className="button" href="#account-save">
+                  Save to your account
+                </a>
+              )}
+              <Results report={report} />
+            </>
           ) : (
             <p className="empty-results">
               {busy

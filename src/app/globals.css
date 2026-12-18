@@ -768,6 +768,17 @@
 .metric-list dt {
   color: var(--content-secondary);
 }
+.metric-list .metric-help,
+.primary-result .metric-help {
+  display: block;
+  margin-block-start: 3px;
+  font-size: 0.8rem;
+  color: var(--content-secondary);
+}
+#calculation-results,
+#account-save {
+  scroll-margin-block-start: 16px;
+}
 .metric-list dd {
   font-weight: 620;
   text-align: end;
@@ -920,6 +931,12 @@
   .calculator-grid,
   .calculator-tools {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+  .calculator-results {
+    position: sticky;
+    inset-block-start: 16px;
+    max-block-size: calc(100dvh - 32px);
+    overflow: auto;
   }
 }
 

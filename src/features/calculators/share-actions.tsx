@@ -23,11 +23,13 @@ export function ShareActions({
   const [busy, setBusy] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [saveKind, setSaveKind] = useState("calculation");
+  const [savedId, setSavedId] = useState<string>();
   const [shared, setShared] = useState<{ url: string; draft: Draft } | null>(null);
   const shareUrl = shared?.draft === draft ? shared.url : "";
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setMessage("");
+    setSavedId(undefined);
     try {
       await action();
     } catch (error) {
@@ -45,8 +47,8 @@ export function ShareActions({
         PDFs include your appliance labels.
       </p>
       {(accountPath || fromWorkspace) && (
-        <details className="form-section">
-          <summary>Save to your account</summary>
+        <div className="form-section" id="account-save">
+          <h3>Save to your account</h3>
           <div className="action-row">
             <label>
               Name{" "}
@@ -75,19 +77,23 @@ export function ShareActions({
                     return;
                   }
                   const { saveToAccount } = await import("../account/account-save-client");
-                  setMessage(
-                    await saveToAccount(draft, name, saveKind === "plan" ? "plan" : "calculation"),
+                  const saved = await saveToAccount(
+                    draft,
+                    name,
+                    saveKind === "plan" ? "plan" : "calculation",
                   );
+                  setMessage(saved.message);
+                  setSavedId(saved.id);
                 })
               }
             >
               Save configuration
             </button>
           </div>
-          <Link href="/account" prefetch={false}>
+          <Link className="button" href="/account" prefetch={false}>
             Open your account
           </Link>
-        </details>
+        </div>
       )}
       <div className="action-row">
         {accountPath ? (
@@ -255,6 +261,15 @@ export function ShareActions({
       <p role="status" className="action-message">
         {busy ? "Working…" : message}
       </p>
+      {savedId && (
+        <Link
+          className="button"
+          href={"/account/configurations/" + encodeURIComponent(savedId)}
+          prefetch={false}
+        >
+          View saved calculation
+        </Link>
+      )}
     </section>
   );
 }

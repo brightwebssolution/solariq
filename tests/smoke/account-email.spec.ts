@@ -71,13 +71,26 @@ test("registers, recovers, resumes a guest setup, signs out and deletes a verifi
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   if (process.env.SOLARIQ_TEST_WORKSPACE === "true") {
     test.setTimeout(180_000);
+    await page.goto(runtime);
+    await page.getByRole("button", { name: "Calculate", exact: true }).click();
+    await page.getByRole("link", { name: "Save to your account" }).click();
+    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Hosted save fixture");
+    await page.getByLabel("Save as").selectOption("plan");
+    await page.getByRole("button", { name: "Save configuration", exact: true }).click();
+    await expect(page.getByText("Saved to your account.", { exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "View saved calculation" }).click();
+    await expect(page.getByRole("heading", { name: "Hosted save fixture" })).toBeVisible();
+    await page.goto("/account");
     await page.getByText("Import configurations from this browser", { exact: true }).click();
     await page.getByRole("button", { name: "Find local configurations" }).click();
     await page.getByRole("button", { name: "Import Battery runtime" }).click();
     await expect(page.getByText("Saved to your account.", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Import Battery runtime" }).click();
     await expect(page.getByText("This configuration is already in your account.")).toBeVisible();
-    const original = page.getByRole("link", { name: "Open original configuration" });
+    const original = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: "Battery runtime", exact: true }) })
+      .getByRole("link", { name: "Open original configuration" });
     await expect(original).toHaveCount(1);
     await original.click();
     await expect(page.getByRole("heading", { name: "Battery runtime", exact: true })).toBeVisible();

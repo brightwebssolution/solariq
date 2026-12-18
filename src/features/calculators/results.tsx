@@ -6,6 +6,7 @@ import type { CalculatorReport, ReportMember } from "./orchestration";
 import {
   clockTime,
   energy,
+  metricNotes,
   quantity,
   recommendations,
   reportAssumptions,
@@ -150,7 +151,13 @@ function EnergyBreakdown({ member }: { member: ReportMember }) {
           <dd>{energy(battery.declaredCapacityWh)}</dd>
         </div>
         <div>
-          <dt>Starting stored energy</dt>
+          <dt>
+            Starting stored energy{" "}
+            <small className="metric-help">
+              Declared capacity × capacity factor × starting charge. For Ah ratings, volts × Ah
+              gives Wh.
+            </small>
+          </dt>
           <dd>{energy(battery.initialStoredWh)}</dd>
         </div>
         <div>
@@ -158,7 +165,13 @@ function EnergyBreakdown({ member }: { member: ReportMember }) {
           <dd>{energy(battery.availableDischargeWh)}</dd>
         </div>
         <div>
-          <dt>Reserve threshold</dt>
+          <dt>
+            Reserve threshold{" "}
+            <small className="metric-help">
+              Effective capacity × {quantity(battery.effectiveReserveFraction * 100, "%")} reserve
+              used by the model.
+            </small>
+          </dt>
           <dd>{energy(battery.reserveWh)}</dd>
         </div>
         {runtime ? (
@@ -170,23 +183,41 @@ function EnergyBreakdown({ member }: { member: ReportMember }) {
               </div>
             ) : null}
             <div>
-              <dt>Retained battery energy</dt>
+              <dt>
+                Retained battery energy{" "}
+                <small className="metric-help">
+                  Energy left at the discharge cutoff, capped at the energy present at the start.
+                </small>
+              </dt>
               <dd>{energy(runtime.retainedWh)}</dd>
             </div>
             <div>
-              <dt>AC conversion losses</dt>
+              <dt>
+                AC conversion losses{" "}
+                <small className="metric-help">AC conversion loss in watts × runtime.</small>
+              </dt>
               <dd>{energy(runtime.acLossWh)}</dd>
             </div>
             <div>
-              <dt>DC conversion losses</dt>
+              <dt>
+                DC conversion losses{" "}
+                <small className="metric-help">DC conversion loss in watts × runtime.</small>
+              </dt>
               <dd>{energy(runtime.dcLossWh)}</dd>
             </div>
             <div>
-              <dt>Inverter idle consumption</dt>
+              <dt>
+                Inverter idle consumption{" "}
+                <small className="metric-help">
+                  Separate inverter overhead in watts × runtime.
+                </small>
+              </dt>
               <dd>{energy(runtime.inverterIdleWh)}</dd>
             </div>
             <div>
-              <dt>DC overhead</dt>
+              <dt>
+                DC overhead <small className="metric-help">DC overhead in watts × runtime.</small>
+              </dt>
               <dd>{energy(runtime.dcIdleWh)}</dd>
             </div>
           </>
@@ -264,6 +295,7 @@ export function Results({ report }: { report: CalculatorReport }) {
   const multiple = report.members.length > 1;
   const metrics = report.members.map(resultsMetrics);
   const first = metrics[0];
+  const notes = metricNotes(report.members[0]);
   return (
     <>
       {multiple ? (
@@ -293,7 +325,10 @@ export function Results({ report }: { report: CalculatorReport }) {
               <tbody>
                 {first.map(([label], index) => (
                   <tr key={label}>
-                    <th scope="row">{label}</th>
+                    <th scope="row">
+                      {label}
+                      {notes[label] && <small className="metric-help">{notes[label]}</small>}
+                    </th>
                     {metrics.map((values, member) => (
                       <td key={member}>{values[index]?.[1] ?? "Unavailable"}</td>
                     ))}
@@ -308,11 +343,15 @@ export function Results({ report }: { report: CalculatorReport }) {
           <div className="primary-result">
             <p>{first[0][0]}</p>
             <strong>{first[0][1]}</strong>
+            {notes[first[0][0]] && <small className="metric-help">{notes[first[0][0]]}</small>}
           </div>
           <dl className="metric-list">
             {first.slice(1).map(([label, value]) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt>
+                  {label}
+                  {notes[label] && <small className="metric-help">{notes[label]}</small>}
+                </dt>
                 <dd>{value}</dd>
               </div>
             ))}

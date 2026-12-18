@@ -107,12 +107,13 @@ export function EquipmentPicker({
             <option value="">Custom battery and inverter</option>
             {selected === "saved" ? (
               <option value="saved" disabled>
-                Saved equipment specification
+                Saved specification · {reference?.capacityWh} Wh rated / {reference?.continuousAcW}{" "}
+                W continuous AC
               </option>
             ) : null}
             {matching.map((record) => (
               <option key={record.id} value={record.id}>
-                {record.manufacturer} {record.model} · {record.capacityWh} Wh /{" "}
+                {record.manufacturer} {record.model} · {record.capacityWh} Wh rated /{" "}
                 {record.continuousAcW} W continuous AC
               </option>
             ))}
@@ -136,7 +137,8 @@ export function EquipmentPicker({
         <p className="help">
           {equipmentModified(draft, side) ? "Modified specification. " : ""}
           {selected === "saved" ? "Saved specification. " : "Manufacturer rating. "}
-          {reference.capacityWh} Wh capacity and {reference.continuousAcW} W continuous AC.
+          {reference.capacityWh} Wh rated battery capacity and {reference.continuousAcW} W
+          continuous AC output.
           {selected !== "saved" && current ? (
             <>
               {" "}

@@ -456,3 +456,13 @@ Phase 6 started from the verified Phase 5 checkpoint `1c89843`, which matched `o
 - [Administrator setup](ADMINISTRATOR-SETUP.md) documents local and hosted bootstrap. Hosted administrator MFA, Google OAuth, SMTP, catalog publication and production verification remain open. Wider browser coverage, physical-device testing and Lighthouse remain Phase 7 work.
 
 Product media currently supports bounded PNG uploads. The dashboard exposes archive from the published state. Archiving an active revision while its successor is in draft or review is supported by the database operation and lacks a dashboard control. The responsive and accessibility smoke results above cover the public shell and calculators. The authenticated dashboard browser check covered access and MFA on desktop.
+
+### Calculator and account-save follow-up
+
+Account saving is visible from the results and confirms the saved record with a direct link. Duplicate saves resolve to the existing private record for the same owner, type and snapshot. Saving remains explicit, and device storage and account storage remain separate options.
+
+Result helpers describe the engine's reserve, conversion, overhead and sizing calculations. The runtime summary includes the declared capacity and the energy available after reserve. Desktop results stay sticky with bounded scrolling, while a successful calculation moves focus to the results on mobile. Current and pinned power-station selections identify rated battery capacity and continuous AC output. The engine, stored snapshot format and published equipment ratings are unchanged.
+
+The configured Chromium account lifecycle passed against disposable local Auth, PostgREST, PostgreSQL and SMTP capture. It submitted a save from the calculator, opened the stored record through the response link and exercised guest import and duplicate prevention. The separate administrator smoke test timed out while awaiting TOTP setup. Hosted save verification remains open for the updated deployment.
+
+The final guest production build, TypeScript, lint, formatting and all 141 unit tests passed. Guest Chromium exercised desktop sticky results, mobile focus, preset ratings, offline use, export and light/dark accessibility. Each sampled calculator route referenced 199,568 gzip bytes of JavaScript against the 200,000-byte budget.
